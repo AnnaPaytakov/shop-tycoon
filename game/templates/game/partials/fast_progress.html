@@ -1,0 +1,13 @@
+<div class="modal" role="dialog" aria-modal="true">
+  <div class="modal-card modal-card--small">
+    <h2>⏩ Перемотка: {{ done }} из {{ total }} дн.</h2>
+    <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ percent }}%"></i></div>
+    <p class="hint">Каждый день проводится полностью: покупатели, расходы, поставки и правила — так же, как при обычном нажатии «Открыть магазин».</p>
+    <form hx-post="{% url 'day_fast' %}" hx-trigger="load delay:20ms" hx-target="#day-report">
+      <input type="hidden" name="days" value="{{ total }}">
+      <input type="hidden" name="done" value="{{ done }}">
+      <input type="hidden" name="from_day" value="{{ from_day }}">
+      <input type="hidden" name="ops_before" value="{{ ops_before }}">
+    </form>
+  </div>
+</div>

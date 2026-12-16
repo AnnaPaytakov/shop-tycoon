@@ -1,0 +1,46 @@
+{% load game_tags %}
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="day-title" data-replay="{{ replay|to_json|force_escape }}">
+  <div class="modal-card">
+    <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+    <h2 id="day-title">🌙 Итоги {{ report.day }}-го дня</h2>
+    <div class="kpis">
+      <div class="kpi"><span>Покупателей</span><b>{{ report.customers }}</b><small>купили {{ report.buyers }}</small></div>
+      <div class="kpi"><span>Выручка</span><b>{{ report.revenue|rub }}</b></div>
+      <div class="kpi"><span>Себестоимость проданного</span><b>{{ report.cogs|rub }}</b></div>
+      <div class="kpi"><span>Расходы</span><b>{{ report.expenses|rub }}</b></div>
+      <div class="kpi kpi--main"><span>Итог дня</span><b class="{{ report.result|sign_class }}">{{ report.result|rub_signed }}</b><small>выручка − себестоимость − расходы</small></div>
+    </div>
+
+    {% for s in report.stores %}
+    <div class="store-day">
+      {% if report.stores|length > 1 %}<h3>{{ s.store.format_spec.emoji }} {{ s.store.name }} <small class="{{ s.result|sign_class }}">{{ s.result|rub_signed }}</small></h3>{% endif %}
+      {% if s.lost_stock or s.lost_price %}
+      <p>Не купили: <b>{{ s.lost_stock }} шт.</b> — не было на полке{% if s.missing %} ({% for p, q in s.missing %}{{ p.emoji }} {{ p.name }} — {{ q }}{% if not forloop.last %}, {% endif %}{% endfor %}){% endif %}; <b>{{ s.lost_price }} шт.</b> — показалось дорого.</p>
+      {% else %}
+      <p>Все покупатели нашли, что искали. 👍</p>
+      {% endif %}
+      <p class="muted">В кассе на вечер: <b class="{{ s.cash_end|sign_class }}">{{ s.cash_end|rub }}</b>{% if s.cash_end < 0 %} — кассовый разрыв!{% endif %}</p>
+    </div>
+    {% endfor %}
+
+    {% if report.morning or report.rule_messages %}
+    <h3>☀️ Утро {{ next_day }}-го дня</h3>
+    <ul class="compact-list">
+      {% for m in report.rule_messages %}<li>🤖 {{ m }}</li>{% endfor %}
+      {% for op in report.morning %}<li><span class="badge kind-{{ op.kind }}">{{ op.get_kind_display }}</span> {{ op.description }} · касса {{ op.cash_before|rub }} → <b>{{ op.cash_after|rub }}</b></li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if report.adaptation_notes %}
+    <h3>🧠 Покупатели запомнили</h3>
+    <ul class="compact-list">{% for n in report.adaptation_notes %}<li>{{ n }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% if report.stage_note %}<div class="stage-note">🏆 {{ report.stage_note }}</div>{% endif %}
+
+    <div class="modal-actions">
+      <a class="btn btn-ghost" href="{% url 'journal' %}?day_from={{ report.day }}&day_to={{ report.day }}">Операции дня в журнале</a>
+      <button class="btn btn-primary" type="button" data-close-modal>Дальше</button>
+    </div>
+  </div>
+</div>

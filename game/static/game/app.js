@@ -110,6 +110,16 @@
     }
   });
 
+  // --- Модальные окна -------------------------------------------------------
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-close-modal]");
+    if (btn) btn.closest(".modal").remove();
+    else if (e.target.classList && e.target.classList.contains("modal") && !e.target.querySelector("[hx-trigger^=load]")) e.target.remove();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") document.querySelectorAll(".modal").forEach((m) => { if (!m.querySelector("[hx-trigger^=load]")) m.remove(); });
+  });
+
   // htmx.onLoad срабатывает и при загрузке страницы, и для каждого нового фрагмента.
   htmx.onLoad((el) => {
     const panels = el.id === "panels" ? el : el.querySelector && el.querySelector("#panels");

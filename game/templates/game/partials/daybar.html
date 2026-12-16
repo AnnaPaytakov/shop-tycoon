@@ -1,8 +1,15 @@
-<div class="daybar card">
+{% load game_tags %}
+<div id="daybar" class="daybar card" hx-get="{% url 'daybar' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
   <div class="daybar-text">
     <b>Утро {{ game.day }}-го дня.</b> Закупите товар и выставьте цены — потом откройте магазин.
+    <div class="hint">Вечером спишутся расходы: {% for e in store.format_spec.expenses %}{{ e.label|lower }} {{ e.amount|rub }}{% if not forloop.last %}, {% endif %}{% endfor %}.</div>
   </div>
   <div class="daybar-actions">
-    <button class="btn btn-big btn-primary" disabled title="Появится на следующем этапе">Открыть магазин ▶</button>
+    <button class="btn btn-big btn-primary" hx-post="{% url 'day_next' %}" hx-target="#day-report" hx-disabled-elt="this" data-open-day>Открыть магазин ▶</button>
+    <form class="fast-form" hx-post="{% url 'day_fast' %}" hx-target="#day-report" hx-disabled-elt="find button">
+      <span class="muted">Перемотать:</span>
+      <button class="btn" name="days" value="7">7 дней</button>
+      <button class="btn" name="days" value="30">30 дней</button>
+    </form>
   </div>
 </div>

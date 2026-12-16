@@ -1,0 +1,28 @@
+{% load game_tags %}
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="fast-title">
+  <div class="modal-card">
+    <button class="modal-close" type="button" data-close-modal aria-label="Закрыть">×</button>
+    <h2 id="fast-title">⏩ Прошло {{ days }} дн.: дни {{ from_day }}–{{ to_day }}</h2>
+    <div class="kpis">
+      <div class="kpi"><span>Покупателей</span><b>{{ visits.n|num }}</b><small>купили {{ visits.buyers|num }}</small></div>
+      <div class="kpi"><span>Выручка</span><b>{{ period.revenue|rub }}</b></div>
+      <div class="kpi"><span>Себестоимость</span><b>{{ period.cogs|rub }}</b></div>
+      <div class="kpi"><span>Расходы</span><b>{{ period.expenses|rub }}</b></div>
+      <div class="kpi kpi--main"><span>Результат за период</span><b class="{{ period.result|sign_class }}">{{ period.result|rub_signed }}</b></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-title">Итог по дням</div>
+      {% bar_chart series "result" %}
+    </div>
+    <ul class="compact-list">
+      <li>💰 Деньги во всех кассах: {{ period.cash_start|rub }} → <b>{{ period.cash_end|rub }}</b></li>
+      <li>📦 Закуплено товара на {{ period.purchases|rub }}; запас по себестоимости {{ period.inventory_start|rub }} → {{ period.inventory_end|rub }}</li>
+      <li>📒 Новых операций в журнале: <b>{{ new_ops|num }}</b></li>
+      <li>🤖 Правила срабатывали: <b>{{ rules_fired|num }}</b> раз</li>
+    </ul>
+    <div class="modal-actions">
+      <a class="btn btn-ghost" href="{% url 'journal' %}?day_from={{ from_day }}&day_to={{ to_day }}">Журнал за эти дни</a>
+      <button class="btn btn-primary" type="button" data-close-modal>Дальше</button>
+    </div>
+  </div>
+</div>

@@ -64,3 +64,8 @@ def hud(request):
 @game_required
 def feed(request):
     return render(request, "game/partials/feed.html", {"events": dashboard.events(request.game, 25)})
+
+
+@game_required
+def daybar(request):
+    return render(request, "game/partials/daybar.html")

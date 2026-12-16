@@ -9,7 +9,7 @@
       <div class="shelves">
         {% for r in rows %}
         <div class="slot slot--{{ r.status }}" data-product="{{ r.product.pk }}" data-emoji="{{ r.product.emoji }}"
-             title="{{ r.product.name }}: {{ r.item.qty }} шт. по {{ r.item.price|rub }}{% if r.days_left is not None %}, хватит примерно на {{ r.days_left|num }} дн.{% endif %}">
+             title="{{ r.product.name }}: {{ r.item.qty }} шт. по {{ r.item.price|rub }}{% if r.days_left is not None and r.item.qty %}, хватит примерно на {{ r.days_left|num }} дн.{% endif %}">
           <span class="slot-emoji">{{ r.product.emoji }}</span>
           <span class="slot-qty" data-qty>{{ r.item.qty }}</span>
           <span class="slot-name">{{ r.product.name }}</span>

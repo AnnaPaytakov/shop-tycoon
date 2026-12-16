@@ -366,6 +366,33 @@ table.data .empty { text-align: center; color: var(--muted); padding: 28px; }
 .start-points li { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
 .start-form { display: grid; gap: 12px; }
 
+/* --- Модальные окна (итоги дня, перемотка) --------------------------- */
+
+.modal { position: fixed; inset: 0; z-index: 60; background: rgba(36, 33, 44, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 14px 14px; overflow: auto; animation: appear .2s ease; }
+.modal-card { position: relative; background: var(--paper); border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); width: min(720px, 100%); padding: 22px 24px; }
+.modal-card--small { width: min(460px, 100%); }
+.modal-close { position: absolute; right: 12px; top: 10px; border: none; background: none; font-size: 26px; cursor: pointer; color: var(--muted); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.modal h3 { margin: 16px 0 6px; font-size: 1rem; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.kpi { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+.kpi span { font-size: .75rem; color: var(--muted); }
+.kpi b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.kpi small { font-size: .72rem; color: var(--muted); }
+.kpi--main { background: #fff6ec; border-color: #ffd2b8; }
+.store-day p { margin: 4px 0; }
+.store-day h3 { margin-top: 12px; }
+.compact-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; }
+.stage-note { margin-top: 14px; background: #fff4dc; border: 1px solid #ffd99a; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.chart-box { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.chart-title { font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+svg.bars { width: 100%; height: 90px; display: block; }
+.bars-zero { stroke: var(--line-2); stroke-width: .4; vector-effect: non-scaling-stroke; }
+.bar-pos { fill: #3aa76d; }
+.bar-neg { fill: #e0664c; }
+.bars-legend { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: 4px; gap: 8px; }
+.fast-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
 /* --- Тосты --------------------------------------------------------- */
 
 #toasts { position: fixed; right: 18px; bottom: 18px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 36px)); }

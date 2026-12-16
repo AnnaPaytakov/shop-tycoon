@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import actions, journal, play
+from .views import actions, day, journal, play
 
 urlpatterns = [
     path("", play.home, name="home"),
@@ -8,7 +8,10 @@ urlpatterns = [
     path("play/", play.play, name="play"),
     path("play/scene/", play.scene, name="scene"),
     path("play/panels/", play.panels, name="panels"),
+    path("play/daybar/", play.daybar, name="daybar"),
     path("hud/", play.hud, name="hud"),
+    path("day/next/", day.next_day, name="day_next"),
+    path("day/fast/", day.fast_forward, name="day_fast"),
     path("feed/", play.feed, name="feed"),
     path("act/buy/", actions.buy, name="act_buy"),
     path("act/sell/", actions.sell, name="act_sell"),
