@@ -242,7 +242,7 @@ label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; colo
 }
 .tutorial h3 { margin: 0 0 6px; }
 .tutorial ol { margin: 0; padding-left: 20px; font-size: .9rem; }
-.trucks { position: absolute; z-index: 5; right: 12px; top: 48px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.trucks { position: relative; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 10px 12px; }
 .truck { background: rgba(255, 255, 255, .92); border: 1px solid #c6d9ef; border-radius: 99px; padding: 4px 12px; font-size: .8rem; }
 
 /* Покупатели (анимация дня) */
@@ -527,19 +527,21 @@ svg.bars { width: 100%; height: 90px; display: block; }
 /* --- Узкие экраны -------------------------------------------------- */
 
 @media (max-width: 1100px) {
-  .play { grid-template-columns: 1fr; }
+  .play { grid-template-columns: minmax(0, 1fr); }
   .play-side { position: static; max-height: none; overflow: visible; }
   .stat { min-width: 0; }
 }
 
 @media (max-width: 760px) {
   body { font-size: 14px; padding-bottom: 64px; }
-  .topbar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
-  .brand-text { display: none; }
-  .hud { gap: 6px; }
-  .hud-day { margin-right: 0; width: 100%; order: -1; }
-  .stat { flex: 1; padding: 3px 8px; }
-  .stat-value { font-size: 1rem; }
+  .topbar { display: block; padding: 8px 10px; }
+  .brand { display: none; }
+  .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .hud-day, .hud-store { grid-column: 1 / -1; margin: 0; }
+  .hud-store select { width: 100%; }
+  .stat { min-width: 0; padding: 3px 8px; }
+  .stat-label, .stat-note, .stat-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-value { font-size: .95rem; }
   .tabs {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line); border-bottom: none; background: rgba(255, 253, 248, .97); justify-content: space-between;
@@ -553,7 +555,6 @@ svg.bars { width: 100%; height: 90px; display: block; }
   .shelves { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
   .slot-emoji { font-size: 24px; }
   .slot-name { font-size: .66rem; }
-  .trucks { position: static; margin: 6px 0; align-items: stretch; }
   .grid-2, .grid-3, .start, .op-detail-grid, .money-cards, .rules-layout, .form-grid, .next-stage-grid, .open-form, .finance-grid { grid-template-columns: 1fr; }
   .ladder { flex-direction: column; }
   .ladder-arrow { transform: rotate(90deg); }
