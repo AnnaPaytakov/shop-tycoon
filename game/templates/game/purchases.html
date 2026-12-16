@@ -1,0 +1,87 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Закупки — {{ store.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🚚 Закупки «{{ store.name }}»</h1>
+  <p class="lead">Заказ — это документ: деньги и товар двигает только поставка в момент прихода (оплата при получении). Пока заказ в пути, его сумма отложена: эти деньги нельзя вывести или потратить на другой заказ.</p>
+</div>
+
+<div class="grid-3 supplier-cards">
+  {% for s in suppliers %}
+  <section class="card supplier-card {% if not s.open %}is-locked{% endif %}">
+    <div class="supplier-card-icon">{{ s.supplier.emoji }}</div>
+    <h3>{{ s.supplier.name }}</h3>
+    <p>{{ s.supplier.note }}</p>
+    <ul class="compact-list">
+      <li>Срок: <b>{% if s.supplier.lead_days %}{{ s.supplier.lead_days }} дн.{% else %}сразу{% endif %}</b></li>
+      <li>Цена: <b>{{ s.supplier.price_pct }}%</b> от базовой закупочной</li>
+      <li>Партия: <b>от {{ s.supplier.min_batch }} шт.</b> каждого товара</li>
+    </ul>
+    {% if not s.open %}<p class="locked-note">🔒 Откроется на этапе «{{ s.stage_name }}»</p>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <h2 class="card-title">В пути {% if reserved %}<small class="muted">· отложено {{ reserved|rub }}</small>{% endif %}</h2>
+  {% if pending %}
+  <table class="data">
+    <thead><tr><th>№</th><th>Поставщик</th><th>Товары</th><th class="num">Сумма</th><th>Заказан</th><th>Приедет</th><th>Кто</th><th></th></tr></thead>
+    <tbody>
+    {% for o in pending %}
+      <tr>
+        <td>{{ o.pk }}</td>
+        <td>{{ o.supplier.emoji }} {{ o.supplier.name }}</td>
+        <td>{% for l in o.lines.all %}{{ l.product.emoji }} {{ l.product.name }} ×{{ l.qty }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td class="num">{{ o.total|rub }}</td>
+        <td>день {{ o.created_day }}</td>
+        <td>утро {{ o.eta_day }}-го</td>
+        <td>{% if o.rule_id %}🤖 правило{% else %}игрок{% endif %}</td>
+        <td><button class="link-btn" hx-post="{% url 'act_cancel_order' o.pk %}" hx-target="#purchase-result" hx-confirm="Отменить заказ №{{ o.pk }}?">отменить</button></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Нет заказов в пути. Заказать товар можно на экране точки: панель «Закупить».</p>
+  {% endif %}
+  <div id="purchase-result" class="action-result"></div>
+</section>
+
+<section class="card table-card">
+  <div class="table-summary">
+    <b>История заказов</b>
+    <form class="inline-filters" method="get">
+      <select name="status" onchange="this.form.submit()"><option value="">Все статусы</option>{% for v, l in statuses %}<option value="{{ v }}" {% if status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </form>
+  </div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th class="num">№</th><th>Поставщик</th><th>Товары (получено / заказано)</th><th class="num">Сумма заказа</th><th>Дни</th><th>Статус</th><th>Примечание</th></tr></thead>
+    <tbody>
+    {% for o in page.object_list %}
+      <tr>
+        <td class="num">{{ o.pk }}</td>
+        <td>{{ o.supplier.emoji }} {{ o.supplier.name }}{% if o.rule_id %}<br><small class="src-rule">🤖 {{ o.rule.product.name }}</small>{% endif %}</td>
+        <td>{% for l in o.lines.all %}{{ l.product.emoji }} {{ l.qty_received }}/{{ l.qty }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td class="num">{{ o.total|rub }}</td>
+        <td class="nowrap">{{ o.created_day }} → {{ o.received_day|default:o.eta_day }}</td>
+        <td><span class="status status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+        <td class="desc">{{ o.note }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="empty">Заказов пока не было.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pager">
+    {% if page.has_previous %}<a href="{% qs page=page.previous_page_number %}">‹ назад</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="{% qs page=page.next_page_number %}">вперёд ›</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}
