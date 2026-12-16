@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import actions, adaptation, day, journal, play, purchases, rules
+from .views import actions, adaptation, day, growth, journal, play, purchases, rules
 
 urlpatterns = [
     path("", play.home, name="home"),
@@ -31,6 +31,9 @@ urlpatterns = [
     path("adaptation/", adaptation.adaptation_page, name="adaptation"),
     path("adaptation/reset/", adaptation.adaptation_reset, name="adaptation_reset"),
     path("adaptation/pause/", adaptation.adaptation_pause, name="adaptation_pause"),
+    path("growth/", growth.growth_page, name="growth"),
+    path("growth/upgrade/", growth.upgrade, name="growth_upgrade"),
+    path("growth/open/", growth.open_store, name="growth_open"),
     path("journal/", journal.journal, name="journal"),
     path("journal/export.csv", journal.journal_csv, name="journal_csv"),
     path("journal/<int:op_id>/", journal.operation_detail, name="operation_detail"),

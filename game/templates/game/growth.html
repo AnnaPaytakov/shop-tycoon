@@ -1,0 +1,139 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Развитие — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🏆 Развитие бизнеса</h1>
+  <p class="lead">Каждый этап даёт больше покупателей, товаров и выгодных поставщиков — но и расходы растут. Переход делаете вы сами, когда выполнены условия: так видно, ради чего копить деньги и держать полки полными.</p>
+</div>
+{% for m in messages %}<div class="result {% if m.tags == 'error' %}result--error{% else %}result--ok{% endif %}"><div class="result-title">{% if m.tags == 'error' %}⛔{% else %}✅{% endif %} {{ m }}</div></div>{% endfor %}
+
+<div class="ladder">
+  {% for num, icon, title in stages %}
+  <div class="ladder-step {% if num < game.stage %}is-done{% elif num == game.stage %}is-current{% else %}is-locked{% endif %}">
+    <div class="ladder-icon">{{ icon }}</div>
+    <div class="ladder-title">{{ title }}</div>
+    <div class="ladder-state">{% if num < game.stage %}пройдено ✓{% elif num == game.stage %}вы здесь{% else %}🔒 впереди{% endif %}</div>
+  </div>
+  {% if not forloop.last %}<div class="ladder-arrow">→</div>{% endif %}
+  {% endfor %}
+</div>
+
+{% if plan %}
+<section class="card next-stage">
+  <h2>Следующий этап: {{ plan.title }}</h2>
+  <div class="next-stage-grid">
+    <div>
+      <h3>Условия</h3>
+      <ul class="conditions">
+        {% for c in plan.conditions %}
+        <li class="{% if c.ok %}is-ok{% endif %}">
+          <div class="cond-head"><span>{% if c.ok %}✅{% else %}⏳{% endif %} {{ c.title }}</span><b>{{ c.current }} / {{ c.required }}</b></div>
+          <div class="progress"><i style="width: {{ c.progress|times:100|floatformat:0 }}%"></i></div>
+          {% if c.hint %}<small class="muted">{{ c.hint }}</small>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3>Что изменится</h3>
+      <table class="mini">
+        <thead><tr><th></th><th>Сейчас</th><th>Станет</th></tr></thead>
+        <tbody>{% for label, before, after in plan.changes %}<tr><td>{{ label }}</td><td class="muted">{{ before }}</td><td><b>{{ after }}</b></td></tr>{% endfor %}</tbody>
+      </table>
+      {% if plan.stage == cfg.SHOP %}
+      <form method="post" action="{% url 'growth_upgrade' %}" class="upgrade-form">
+        {% csrf_token %}
+        <button class="btn btn-big btn-primary btn-block" {% if not plan.ready %}disabled{% endif %}>🏬 Стать магазином за {{ plan.cost|rub }}</button>
+        {% if not plan.ready %}<p class="hint">Кнопка станет активной, когда все условия будут выполнены.</p>{% endif %}
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if can_open %}
+<section class="card">
+  <h2 class="card-title">{% if game.stage == cfg.SHOP %}🏙️ Открыть вторую точку — и стать сетью{% else %}🏙️ Открыть ещё одну точку{% endif %}</h2>
+  <form method="post" action="{% url 'growth_open' %}" class="open-form">
+    {% csrf_token %}
+    <label>Район
+      <select name="district" required>{% for d in free_districts %}<option value="{{ d.code }}">{{ d.emoji }} {{ d.name }} — {{ d.note }}</option>{% endfor %}</select>
+    </label>
+    <label>Название <input name="name" placeholder="например, Магазин на Садовой" maxlength="80"></label>
+    <label>Кто платит
+      <select name="payer">{% for c in cards %}<option value="{{ c.store.pk }}">{{ c.store.name }} — свободно {{ c.free|rub }}</option>{% endfor %}</select>
+    </label>
+    <label>Стартовые деньги новой точке, ₽ <input name="capital" inputmode="decimal" placeholder="0" value="{{ recommended_capital|rub_plain }}">
+      <small class="muted">Рекомендуем от {{ recommended_capital|rub }}: расходы {{ cfg.FORMATS.shop.daily_expenses|rub }} в день начнутся с первого вечера, а товар ещё нужно закупить. Иначе — кассовый разрыв.</small></label>
+    <div class="open-form-actions">
+      <button class="btn btn-primary" {% if game.stage == cfg.SHOP and not plan.ready %}disabled{% endif %}>Открыть за {{ next_cost|rub }}</button>
+      <small class="muted">Деньги уходят переводом из выбранной кассы; стоимость открытия записывается в инвестиции новой точки.</small>
+    </div>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2 class="card-title">🗺️ {% if cards|length > 1 %}Ваша сеть{% else %}Город{% endif %}</h2>
+  <div class="city">
+    {% for d in districts %}
+    <div class="district {% if d.taken %}is-mine{% endif %}">
+      <div class="district-name">{{ d.spec.emoji }} {{ d.spec.name }}</div>
+      {% if d.taken %}
+        {% with c=d.taken %}
+        <a class="district-store" href="{% url 'play' %}?store={{ c.store.number }}">{{ c.store.format_spec.emoji }} {{ c.store.name }}</a>
+        <div class="district-stats">
+          <span>💰 {{ c.store.cash|rub }}</span>
+          <span>📈 7 дн.: <b class="{{ c.week.result|sign_class }}">{{ c.week.result|rub_signed }}</b></span>
+          <span>👥 ~{{ c.traffic|floatformat:0 }}/день · репутация {{ c.reputation|floatformat:2 }}</span>
+        </div>
+        {% endwith %}
+      {% else %}
+        <p class="muted">{{ d.spec.note }}</p>
+        <small class="muted">Поток ×{{ d.spec.traffic|floatformat:2 }}</small>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if cards|length > 1 %}
+<section class="card">
+  <h2 class="card-title">💸 Перевод между кассами</h2>
+  <form class="transfer-form" hx-post="{% url 'act_transfer' %}" hx-target="#transfer-result">
+    <label>Из <select name="from_store">{% for c in cards %}<option value="{{ c.store.pk }}">{{ c.store.name }} (свободно {{ c.free|rub }})</option>{% endfor %}</select></label>
+    <label>В <select name="to_store">{% for c in cards %}<option value="{{ c.store.pk }}" {% if forloop.counter == 2 %}selected{% endif %}>{{ c.store.name }}</option>{% endfor %}</select></label>
+    <label>Сумма, ₽ <input name="amount" inputmode="decimal" required></label>
+    <button class="btn btn-teal">Перевести</button>
+  </form>
+  <p class="hint">Перевод — две связанные операции: «ушло» в одной кассе и «пришло» в другой. На результат сети не влияет.</p>
+  <div id="transfer-result" class="action-result"></div>
+</section>
+
+<section class="card table-card">
+  <div class="table-summary"><b>Сравнение точек</b><span class="muted">за последние 7 дней и за всё время</span></div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Точка</th><th>Район</th><th class="num">Выручка 7 дн.</th><th class="num">Результат 7 дн.</th><th class="num">Маржа</th><th class="num">Нашли нужное</th><th class="num">Результат всего</th><th class="num">Инвестиции</th><th class="num">Касса</th></tr></thead>
+    <tbody>
+    {% for c in cards %}
+      <tr>
+        <td><a href="{% url 'play' %}?store={{ c.store.number }}">{{ c.store.name }}</a></td>
+        <td>{{ c.store.district_spec.emoji }} {{ c.store.district_spec.name }}</td>
+        <td class="num">{{ c.week.revenue|rub }}</td>
+        <td class="num {{ c.week.result|sign_class }}">{{ c.week.result|rub_signed }}</td>
+        <td class="num">{{ c.week.margin|pct }}</td>
+        <td class="num">{{ c.satisfaction|pct }}</td>
+        <td class="num {{ c.total.result|sign_class }}">{{ c.total.result|rub_signed }}</td>
+        <td class="num">{{ c.total.capex|rub }}</td>
+        <td class="num">{{ c.store.cash|rub }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

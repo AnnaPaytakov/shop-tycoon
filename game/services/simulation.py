@@ -7,8 +7,8 @@
    «покупатели») или уходят ни с чем (видно в CustomerVisit).
 2. Вечер: аренда и зарплата (EXPENSE). Касса может уйти в минус.
 3. Адаптация: параметры спроса пересчитываются по данным дня.
-4. Проверка условий этапа развития.
-5. Утро дня N+1: приходят заказы, срабатывают правила автозаказа.
+4. Утро дня N+1: приходят заказы, срабатывают правила автозаказа.
+5. Проверка условий следующего этапа развития.
 
 Случайность детерминирована: `Random(f"{seed}:{day}:{номер точки}")`, поэтому
 одно и то же сохранение при тех же действиях игрока даёт тот же журнал.
@@ -211,17 +211,19 @@ def advance_day(game: Game | int) -> DayReport:
         # 3. Адаптация спроса по данным дня
         day_report.adaptation_notes = adaptation.update_day(game, day, all_signals)
 
-        # 4. Итог дня в ленту и проверка этапа
+        # 4. Итог дня в ленту
         _day_event(game, day_report)
-        day_report.stage_note = progression.check_and_announce(game)
 
-        # 5. Утро следующего дня
+        # 5. Утро следующего дня: поставки и правила
         game.day = day + 1
         game.save(update_fields=["day"])
         morning = Ledger(game)
         orders.receive_due(morning)
         day_report.rule_messages = automation.run_rules(morning)
         day_report.morning = morning.flush()
+
+        # 6. Проверка условий следующего этапа (уже с учётом прошедшего дня)
+        day_report.stage_note = progression.check_and_announce(game)
     return day_report
 
 

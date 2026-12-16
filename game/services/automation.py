@@ -150,7 +150,9 @@ def run_rules(ledger: Ledger) -> list[str]:
 
 
 def best_supplier(game: Game) -> Supplier:
-    return Supplier.objects.filter(stage__lte=game.stage).order_by("price_pct").first()
+    """Поставщик для правил по умолчанию: самый дешёвый из открытых с небольшой
+    партией (завод с партиями от 100 шт. оставляем на ручной выбор)."""
+    return Supplier.objects.filter(stage__lte=game.stage, min_batch__lte=20).order_by("price_pct").first()
 
 
 def create_default_rules(game: Game, store: Store | None = None) -> int:
