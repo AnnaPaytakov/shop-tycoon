@@ -374,6 +374,29 @@ table.data .empty { text-align: center; color: var(--muted); padding: 28px; }
 .table-summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .inline-filters { display: flex; gap: 8px; }
 
+/* --- Автоматизация ------------------------------------------------ */
+
+.rules-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+.rules-layout .card + .card { margin-top: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.card-head .card-title { margin: 0; }
+form.inline { display: inline; }
+tr.is-off td { opacity: .5; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-grid label.field-product, .form-grid label.field-scope { grid-column: span 1; }
+.form-grid select, .form-grid input { width: 100%; }
+.form-actions { display: flex; gap: 8px; margin-top: 12px; }
+.rule-preview { background: var(--paper-2); border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-size: .88rem; }
+.rule-preview-title { font-weight: 700; margin-bottom: 4px; }
+.rule-preview-row { padding: 4px 0; }
+.rule-preview-row small { display: block; }
+.rule-preview-row.is-on { color: #0e7266; }
+.rule-preview-row.is-warn { color: var(--warn); }
+.decision { font-size: .76rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.decision-ordered { background: #dff3f1; color: #0e7266; }
+.decision-partial { background: #fff0cc; color: #8a5a00; }
+.decision-no_money, .decision-no_space { background: #fde6df; color: #a8321b; }
+
 /* --- Стартовый экран ---------------------------------------------- */
 
 .start { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 30px; }
@@ -446,7 +469,7 @@ svg.bars { width: 100%; height: 90px; display: block; }
   .slot-emoji { font-size: 24px; }
   .slot-name { font-size: .66rem; }
   .trucks { position: static; margin: 6px 0; align-items: stretch; }
-  .grid-2, .grid-3, .start, .op-detail-grid, .money-cards { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .start, .op-detail-grid, .money-cards, .rules-layout, .form-grid { grid-template-columns: 1fr; }
   .filters label, .filters label.short { min-width: calc(50% - 6px); max-width: none; flex: 1; }
   .filters-actions { width: 100%; }
   /* Таблица журнала превращается в карточки */

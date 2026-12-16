@@ -22,6 +22,7 @@
     <a href="{% url 'play' %}" class="{% if name == 'play' %}active{% endif %}"><span>🏪</span>Точка</a>
     <a href="{% url 'purchases' %}" class="{% if name == 'purchases' %}active{% endif %}"><span>🚚</span>Закупки</a>
     <a href="{% url 'journal' %}" class="{% if name == 'journal' %}active{% endif %}"><span>📒</span>Журнал</a>
+    <a href="{% url 'rules' %}" class="{% if name == 'rules' %}active{% endif %}"><span>🤖</span>Автоматизация</a>
     {% endwith %}
   </nav>
   {% endif %}

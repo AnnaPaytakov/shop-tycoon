@@ -110,6 +110,24 @@
     }
   });
 
+  // --- Форма правила: показываем поля только нужного режима ---------------
+  function initRuleForm(form) {
+    const mode = form.querySelector("select[name=mode]");
+    if (!mode) return;
+    const hint = form.querySelector("[data-mode-hint]");
+    function apply() {
+      const fixed = mode.value === "fixed";
+      form.querySelectorAll(".field-threshold, .field-target").forEach((el) => el.classList.toggle("hidden", !fixed));
+      form.querySelectorAll(".field-safety_days, .field-cover_days").forEach((el) => el.classList.toggle("hidden", fixed));
+      hint.textContent = fixed
+        ? "Фиксированный порог: когда остаток вместе с товаром в пути опустится до порога, правило закажет товар до уровня «заказать до»."
+        : "По прогнозу: порог = прогноз спроса × (срок поставки + страховые дни), заказ — до прогноза × (срок поставки + дни покрытия). Прогноз берётся из адаптации и меняется вместе с продажами.";
+    }
+    mode.addEventListener("change", apply);
+    apply();
+  }
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".rule-form").forEach(initRuleForm));
+
   // --- Модальные окна -------------------------------------------------------
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-close-modal]");

@@ -1,0 +1,16 @@
+{% load game_tags %}
+<div class="rule-preview">
+  {% if errors %}
+    <p class="neg">Проверьте поля формы.</p>
+  {% else %}
+    <div class="rule-preview-title">Если бы утро было сейчас:</div>
+    {% for p in previews %}
+      <div class="rule-preview-row {% if p.triggered and p.qty %}is-on{% elif p.triggered %}is-warn{% endif %}">
+        {% if previews|length > 1 %}<b>{{ p.store.name }}:</b> {% endif %}{{ p.message }}
+        {% if rule.mode == 'forecast' %}<small class="muted">Порог {{ p.threshold }} и уровень {{ p.target }} посчитаны из прогноза спроса.</small>{% endif %}
+      </div>
+    {% empty %}
+      <div class="muted">Этого товара нет в ассортименте выбранных точек.</div>
+    {% endfor %}
+  {% endif %}
+</div>

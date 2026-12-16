@@ -1,0 +1,105 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Автоматизация — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🤖 Автоматизация</h1>
+  <p class="lead">Правило «заказать при низком остатке» проверяет склад каждое утро после прихода поставок. Если <b>остаток + в пути ≤ порог</b>, оно заказывает товар до нужного уровня. Каждое срабатывание записывается в лог ниже, а поставки по правилам в журнале помечены 🤖.</p>
+</div>
+{% for m in messages %}<div class="result result--ok"><div class="result-title">✅ {{ m }}</div></div>{% endfor %}
+
+<div class="rules-layout">
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">Правила</h2>
+      <form method="post" action="{% url 'rules_quick' %}">{% csrf_token %}<button class="btn btn-teal" title="Создать правило по прогнозу на каждый товар без правила">⚡ Правило на каждый товар</button></form>
+    </div>
+    {% if rules %}
+    <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Товар</th>{% if multi %}<th>Где</th>{% endif %}<th>Поставщик</th><th>Условие</th><th>Нет денег</th><th class="num">Сработало</th><th class="num">Закуплено</th><th></th></tr></thead>
+      <tbody>
+      {% for r, s in rules %}
+        <tr class="{% if not r.enabled %}is-off{% endif %}">
+          <td>{{ r.product.emoji }} {{ r.product.name }}</td>
+          {% if multi %}<td>{% if r.store %}{{ r.store.name }}{% else %}все точки{% endif %}</td>{% endif %}
+          <td>{{ r.supplier.emoji }} {{ r.supplier.name }}{% if r.supplier.stage > game.stage %} <small class="neg">закрыт</small>{% endif %}</td>
+          <td>{% if r.mode == 'forecast' %}по прогнозу: запас на {{ r.safety_days }} дн. сверх срока, заказ на {{ r.cover_days }} дн.{% else %}≤ {{ r.threshold }} шт. → до {{ r.target }} шт.{% endif %}</td>
+          <td>{{ r.get_on_short_display }}</td>
+          <td class="num">{{ s.fired|default:0 }}{% if s.skipped %} <small class="neg" title="Сколько раз не хватило денег или места">({{ s.skipped }} пропуск.)</small>{% endif %}{% if s.last_day %}<br><small class="muted">посл. день {{ s.last_day }}</small>{% endif %}</td>
+          <td class="num">{{ s.units|default:0 }} шт.<br><small class="muted">{{ s.spent|default:0|rub }}</small></td>
+          <td class="nowrap">
+            <a href="?edit={{ r.pk }}">изменить</a> ·
+            <form class="inline" method="post" action="{% url 'rule_toggle' r.pk %}">{% csrf_token %}<button class="link-btn">{% if r.enabled %}выключить{% else %}включить{% endif %}</button></form> ·
+            <form class="inline" method="post" action="{% url 'rule_delete' r.pk %}" onsubmit="return confirm('Удалить правило?')">{% csrf_token %}<button class="link-btn neg">удалить</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="muted">Правил пока нет. Создайте первое справа или нажмите «Правило на каждый товар».</p>
+    {% endif %}
+  </section>
+
+  <section class="card rule-form-card">
+    <h2 class="card-title">{% if editing %}Изменить правило{% else %}Новое правило{% endif %}</h2>
+    <form method="post" action="{% if editing %}{% url 'rule_edit' editing.pk %}{% else %}{% url 'rule_create' %}{% endif %}" class="rule-form"
+          hx-post="{% url 'rule_preview' %}" hx-trigger="load, change, input delay:300ms" hx-target="#rule-preview" hx-swap="innerHTML">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="neg">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="form-grid">
+        {% for field in form %}
+        <label class="field-{{ field.name }}">{{ field.label }}
+          {{ field }}
+          {% if field.errors %}<small class="neg">{{ field.errors|join:" " }}</small>{% endif %}
+        </label>
+        {% endfor %}
+      </div>
+      <p class="hint" data-mode-hint></p>
+      <div id="rule-preview"></div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{% if editing %}Сохранить{% else %}Создать правило{% endif %}</button>
+        {% if editing %}<a class="btn btn-ghost" href="{% url 'rules' %}">Отмена</a>{% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="card table-card">
+  <div class="table-summary">
+    <b>Лог срабатываний</b> <span class="muted">— записывается, когда условие выполнено: заказ сделан или пропущен (и почему).</span>
+    <form class="inline-filters" method="get">
+      <select name="decision" onchange="this.form.submit()"><option value="">Все решения</option>{% for v, l in decisions %}<option value="{{ v }}" {% if decision == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </form>
+  </div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th class="num">День</th>{% if multi %}<th>Точка</th>{% endif %}<th>Товар</th><th class="num">Остаток + в пути</th><th class="num">Порог → уровень</th><th>Решение</th><th>Что сделало</th></tr></thead>
+    <tbody>
+    {% for e in page.object_list %}
+      <tr>
+        <td class="num">{{ e.day }}</td>
+        {% if multi %}<td>{{ e.store.name }}</td>{% endif %}
+        <td>{{ e.product.emoji }} {{ e.product.name }}</td>
+        <td class="num">{{ e.stock }} + {{ e.on_order }}</td>
+        <td class="num">{{ e.threshold }} → {{ e.target }}</td>
+        <td><span class="decision decision-{{ e.decision }}">{{ e.get_decision_display }}</span></td>
+        <td class="desc">{{ e.message }}{% if e.order %} <a href="{% url 'journal' %}?q={{ e.order.pk }}&source=rule">заказ №{{ e.order.pk }}</a>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="empty">Правила ещё не срабатывали.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pager">
+    {% if page.has_previous %}<a href="{% qs page=page.previous_page_number %}">‹ назад</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="{% qs page=page.next_page_number %}">вперёд ›</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}
