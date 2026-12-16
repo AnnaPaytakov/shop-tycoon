@@ -397,6 +397,24 @@ tr.is-off td { opacity: .5; }
 .decision-partial { background: #fff0cc; color: #8a5a00; }
 .decision-no_money, .decision-no_space { background: #fde6df; color: #a8321b; }
 
+/* --- Адаптация ----------------------------------------------------- */
+
+.adapt-explain { margin-bottom: 14px; }
+.adapt-explain .card + .card { margin-top: 0; }
+.adapt-explain h3 { font-size: 1rem; }
+.adapt-explain p { font-size: .88rem; margin: 6px 0; }
+.adapt-explain code { display: block; background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: .82rem; }
+.chip-paused { background: #ece5ff; color: var(--wallet); }
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.adapt-table tr.is-changed td:first-child { box-shadow: inset 3px 0 0 var(--wallet); }
+svg.spark { display: block; overflow: visible; }
+svg.spark polyline { fill: none; stroke: var(--muted); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+svg.spark-up polyline { stroke: var(--cash); }
+svg.spark-down polyline { stroke: var(--neg); }
+.spark-base { stroke: var(--line-2); stroke-dasharray: 2 2; }
+.row-reset td { background: #f6f2ff; }
+.warn-color { color: var(--warn); }
+
 /* --- Стартовый экран ---------------------------------------------- */
 
 .start { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 30px; }

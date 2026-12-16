@@ -69,8 +69,20 @@ def suppliers_for(game: Game) -> list[dict]:
     return result
 
 
+def traffic_estimate(store: Store) -> tuple[float, float]:
+    """Сколько покупателей ждать в день и репутация точки (средняя популярность)."""
+    from ..domain.demand import daily_traffic, reputation
+    from .setup import offers_for
+
+    items = list(StockItem.objects.filter(store=store, listed=True).select_related("product"))
+    params = {p.product_id: p for p in AdaptiveParam.objects.filter(store=store)}
+    rep = reputation(offers_for(store, items, params))
+    return daily_traffic(store.format_spec, store.district_spec, rep), rep
+
+
 def scene(game: Game, store: Store) -> dict:
     rows = stock_rows(store)
+    traffic, rep = traffic_estimate(store)
     pending = list(
         PurchaseOrder.objects.filter(store=store, status=OrderStatus.PENDING).select_related("supplier").prefetch_related("lines__product")
     )
@@ -83,6 +95,8 @@ def scene(game: Game, store: Store) -> dict:
         "show_tutorial": not has_trade,
         "units": sum(r["item"].qty for r in rows),
         "incoming_units": sum(r["incoming"] for r in rows),
+        "traffic": traffic,
+        "reputation": rep,
     }
 
 

@@ -2,7 +2,9 @@
 
 Как покупатель ведёт себя в точке:
 1. Число покупателей за день — случайное (Пуассон) со средним
-   «трафик формата × коэффициент района».
+   «трафик формата × коэффициент района × репутация точки».
+   Репутация — средняя популярность товаров (с весом привлекательности):
+   если полки часто пустые, люди перестают заходить вообще.
 2. Тип покупателя (студент, пенсионер, ...) выбирается по долям района.
 3. Покупатель хочет 1–3 разных товара. Шанс выбрать товар пропорционален
    `привлекательность товара × интерес типа к категории × популярность`.
@@ -48,8 +50,16 @@ def poisson(rng: random.Random, lam: float) -> int:
     return max(0, round(rng.gauss(lam, math.sqrt(lam))))
 
 
-def daily_traffic(fmt: config.FormatSpec, district: config.DistrictSpec) -> float:
-    return fmt.traffic * district.traffic
+def reputation(offers: list[Offer]) -> float:
+    """Репутация точки: средняя популярность товаров с весом привлекательности."""
+    total = sum(o.appeal for o in offers)
+    if not total:
+        return 1.0
+    return sum(o.appeal * o.popularity for o in offers) / total
+
+
+def daily_traffic(fmt: config.FormatSpec, district: config.DistrictSpec, rep: float = 1.0) -> float:
+    return fmt.traffic * district.traffic * rep
 
 
 def pick_persona(rng: random.Random, district: config.DistrictSpec) -> config.PersonaSpec:
@@ -94,7 +104,7 @@ def expected_wants(
     """Сколько штук каждого товара в среднем захотят купить за день.
 
     Используется как начальный прогноз и для подсказки «ожидаемый спрос»."""
-    traffic = daily_traffic(fmt, district)
+    traffic = daily_traffic(fmt, district, reputation(offers))
     avg_qty = 1 + config.DOUBLE_QTY_CHANCE
     result = {o.product_id: 0.0 for o in offers}
     if not offers:

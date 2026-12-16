@@ -128,3 +128,24 @@ def bar_chart(series, key, height=90):
         f'<span>день {series[-1]["day"]}</span></div>'
     )
     return mark_safe("".join(parts) + legend)
+
+
+@register.simple_tag
+def sparkline(values, low=None, high=None, width=110, height=28):
+    """Маленький график изменения параметра по дням (SVG)."""
+    values = list(values or [])
+    if len(values) < 2:
+        return mark_safe('<span class="muted">—</span>')
+    lo = min(values) if low is None else min(float(low), min(values))
+    hi = max(values) if high is None else max(float(high), max(values))
+    span = (hi - lo) or 1
+    step = width / (len(values) - 1)
+    points = " ".join(f"{i * step:.1f},{height - (v - lo) / span * height:.1f}" for i, v in enumerate(values))
+    base_y = height - (1.0 - lo) / span * height if lo <= 1.0 <= hi else None
+    base = f'<line x1="0" x2="{width}" y1="{base_y:.1f}" y2="{base_y:.1f}" class="spark-base"/>' if base_y is not None else ""
+    trend = "up" if values[-1] > values[0] else ("down" if values[-1] < values[0] else "flat")
+    return mark_safe(
+        f'<svg class="spark spark-{trend}" viewBox="0 -2 {width} {height + 4}" width="{width}" height="{height}" '
+        f'role="img" aria-label="от {values[0]:.2f} до {values[-1]:.2f}">{base}'
+        f'<polyline points="{points}"/></svg>'
+    )

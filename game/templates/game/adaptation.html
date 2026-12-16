@@ -1,0 +1,119 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Адаптация спроса — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🧠 Адаптация спроса «{{ store.name }}»</h1>
+  <p class="lead">Покупатели запоминают, как с ними обошлись. Каждый вечер для каждого товара пересчитываются три параметра — только по данным прошедшего дня. Они меняют поведение покупателей в следующие дни, но не трогают уже проведённые операции.</p>
+</div>
+{% for m in messages %}<div class="result result--ok"><div class="result-title">✅ {{ m }}</div></div>{% endfor %}
+
+<div class="card reputation-card">
+  <div class="kpis">
+    <div class="kpi"><span>Репутация точки</span><b class="{% if reputation < 0.95 %}neg{% elif reputation > 1.05 %}pos{% endif %}">{{ reputation|floatformat:2 }}</b><small>в начале 1,00</small></div>
+    <div class="kpi"><span>Покупателей в день</span><b>~{{ traffic|floatformat:0 }}</b><small>в начале ~{{ base_traffic|floatformat:0 }}</small></div>
+  </div>
+</div>
+
+<div class="grid-3 adapt-explain">
+  <section class="card">
+    <h3>📣 Популярность</h3>
+    <p>Сигнал — <b>удовлетворённость</b>: купили / хотели (в штуках). Пустые полки и отказы «дорого» её снижают.</p>
+    <code>w ← w × (1 + {{ cfg.POP_RATE }} × (s − {{ cfg.SAT_TARGET }}))</code>
+    <p class="muted">Начало 1,00 · границы {{ cfg.POP_MIN }}…{{ cfg.POP_MAX }}. Чем выше, тем чаще товар хотят купить. Средняя популярность — <b>репутация точки</b>: от неё зависит, сколько покупателей вообще придёт.</p>
+  </section>
+  <section class="card">
+    <h3>🏷️ Привычная цена</h3>
+    <p>Покупатели привыкают к цене, которую видят на полке. Резкое подорожание даёт много отказов, постепенное — меньше.</p>
+    <code>r ← r + {{ cfg.REF_RATE }} × (цена − r)</code>
+    <p class="muted">Начало = рыночная цена · границы {{ cfg.REF_MIN }}…{{ cfg.REF_MAX }} от рыночной.</p>
+  </section>
+  <section class="card">
+    <h3>📈 Прогноз спроса</h3>
+    <p>Сколько штук хотят купить в день, включая тех, кто ушёл без товара. Используют правила «по прогнозу».</p>
+    <code>F ← F + {{ cfg.FC_ALPHA }} × (хотели − F)</code>
+    <p class="muted">Начало — расчёт по базовым параметрам точки.</p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2 class="card-title">Параметры сейчас {% if game.adaptation_paused %}<span class="chip chip-paused">⏸ на паузе</span>{% endif %}</h2>
+    <div class="btn-row">
+      <form method="post" action="{% url 'adaptation_pause' %}">{% csrf_token %}<button class="btn">{% if game.adaptation_paused %}▶ Возобновить{% else %}⏸ Пауза{% endif %}</button></form>
+      <form method="post" action="{% url 'adaptation_reset' %}" onsubmit="return confirm('Вернуть параметры этой точки к начальным? Операции не изменятся.')">{% csrf_token %}<input type="hidden" name="scope" value="store"><button class="btn btn-danger">↺ Сбросить точку</button></form>
+      {% if game.stores.count > 1 %}<form method="post" action="{% url 'adaptation_reset' %}" onsubmit="return confirm('Сбросить адаптацию во всех точках?')">{% csrf_token %}<input type="hidden" name="scope" value="all"><button class="btn btn-danger">↺ Сбросить всё</button></form>{% endif %}
+    </div>
+  </div>
+  <div class="table-wrap">
+  <table class="data adapt-table">
+    <thead>
+      <tr>
+        <th>Товар</th>
+        <th class="num">Популярность</th>
+        <th>по дням</th>
+        <th class="num">Привычная цена<br><small>ваша цена</small></th>
+        <th class="num">Прогноз, шт./день</th>
+        <th class="num">Ожидаемые продажи<br><small>в начале → сейчас</small></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{% if r.changed %}is-changed{% endif %}">
+        <td>{{ r.product.emoji }} {{ r.product.name }}</td>
+        <td class="num"><b class="{% if r.param.popularity > r.param.popularity0 %}pos{% elif r.param.popularity < r.param.popularity0 %}neg{% endif %}">{{ r.param.popularity|floatformat:2 }}</b><br><small class="muted">было {{ r.param.popularity0|floatformat:2 }}</small></td>
+        <td>{% sparkline r.history.pop 0.4 1.6 %}</td>
+        <td class="num">{{ r.param.ref_price|rub }}<br><small class="muted">{{ r.item.price|rub }} · рынок {{ r.product.market_price|rub }}</small></td>
+        <td class="num">{{ r.param.forecast|floatformat:1 }}<br><small class="muted">было {{ r.param.forecast0|floatformat:1 }}</small></td>
+        <td class="num">{{ r.sales_base|floatformat:1 }} → <b class="{% if r.sales_now > r.sales_base %}pos{% elif r.sales_now < r.sales_base %}neg{% endif %}">{{ r.sales_now|floatformat:1 }}</b><br><small class="muted">берут {{ r.buy_now|pct }} желающих</small></td>
+        <td>
+          <form method="post" action="{% url 'adaptation_reset' %}">{% csrf_token %}<input type="hidden" name="scope" value="product"><input type="hidden" name="product" value="{{ r.product.pk }}"><button class="link-btn" {% if not r.changed %}disabled{% endif %}>сбросить</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">«Ожидаемые продажи» — сколько штук в среднем купят за день при текущих ценах: с начальными параметрами и с теперешними. Разница — это и есть изменение поведения покупателей из-за накопленных данных.</p>
+</section>
+
+<section class="card table-card">
+  <div class="table-summary">
+    <b>Что изменило параметры</b>
+    <form class="inline-filters" method="get">
+      <select name="product" onchange="this.form.submit()"><option value="">Все товары</option>{% for p in products %}<option value="{{ p.code }}" {% if product_code == p.code %}selected{% endif %}>{{ p.emoji }} {{ p.name }}</option>{% endfor %}</select>
+    </form>
+  </div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th class="num">День</th><th>Товар</th><th class="num">Хотели</th><th class="num">Купили</th><th class="num">Нет на полке</th><th class="num">Дорого</th><th class="num">Удовл.</th><th class="num">Популярность</th><th class="num">Привычная цена</th><th class="num">Прогноз</th></tr></thead>
+    <tbody>
+    {% for l in page.object_list %}
+      <tr class="{% if l.kind == 'reset' %}row-reset{% endif %}">
+        <td class="num">{{ l.day }}</td>
+        <td>{{ l.product.emoji }} {{ l.product.name }}{% if l.kind == 'reset' %} <span class="badge">сброс</span>{% endif %}</td>
+        <td class="num">{% if l.kind == 'update' %}{{ l.wanted }}{% endif %}</td>
+        <td class="num">{% if l.kind == 'update' %}{{ l.bought }}{% endif %}</td>
+        <td class="num">{% if l.lost_stock %}<b class="neg">{{ l.lost_stock }}</b>{% elif l.kind == 'update' %}0{% endif %}</td>
+        <td class="num">{% if l.lost_price %}<b class="warn-color">{{ l.lost_price }}</b>{% elif l.kind == 'update' %}0{% endif %}</td>
+        <td class="num">{{ l.satisfaction|pct }}</td>
+        <td class="num nowrap">{{ l.pop_before|floatformat:2 }} → <b>{{ l.pop_after|floatformat:2 }}</b></td>
+        <td class="num nowrap">{% if l.ref_before != l.ref_after %}{{ l.ref_before|rub }} → <b>{{ l.ref_after|rub }}</b>{% else %}<span class="muted">{{ l.ref_after|rub }}</span>{% endif %}</td>
+        <td class="num nowrap">{{ l.fc_before|floatformat:1 }} → <b>{{ l.fc_after|floatformat:1 }}</b></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="10" class="empty">Пока нет данных: параметры пересчитываются вечером после каждого дня.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pager">
+    {% if page.has_previous %}<a href="{% qs page=page.previous_page_number %}">‹ назад</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="{% qs page=page.next_page_number %}">вперёд ›</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

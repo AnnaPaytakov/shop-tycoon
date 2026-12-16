@@ -122,7 +122,7 @@ def trade(ledger: Ledger, store: Store, rng: random.Random) -> tuple[list[Custom
 
     report = StoreDay(store=store)
     visits = []
-    count = demand.poisson(rng, demand.daily_traffic(store.format_spec, store.district_spec))
+    count = demand.poisson(rng, demand.daily_traffic(store.format_spec, store.district_spec, demand.reputation(offers)))
     for n in range(1, count + 1):
         persona = demand.pick_persona(rng, store.district_spec)
         wishes = demand.pick_wishes(rng, persona, offers)

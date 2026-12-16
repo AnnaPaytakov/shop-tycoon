@@ -29,7 +29,7 @@
   <div class="scene-meta">
     <span>📦 Склад: <b>{{ units }}</b> / {{ store.capacity }} шт.</span>
     {% if incoming_units %}<span>🚚 В пути: <b>{{ incoming_units }}</b> шт.</span>{% endif %}
-    <span>👥 ~{{ fmt.traffic }} покупателей в день</span>
+    <span title="Средняя популярность товаров: падает от пустых полок и высоких цен, растёт, когда покупатели находят нужное">👥 ~{{ traffic|floatformat:0 }} покупателей в день · репутация <b class="{% if reputation < 0.95 %}neg{% elif reputation > 1.05 %}pos{% endif %}">{{ reputation|floatformat:2 }}</b></span>
   </div>
   {% if show_tutorial %}
   <div class="tutorial">
