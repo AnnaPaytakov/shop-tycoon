@@ -1,0 +1,17 @@
+{% load game_tags %}
+<section class="card reconcile {% if result.ok %}is-ok{% else %}is-bad{% endif %}">
+  <h2>{% if result.ok %}✅ Всё сходится{% else %}❌ Найдены расхождения{% endif %}</h2>
+  <p class="muted">Проверено операций: <b>{{ result.op_count|num }}</b>, товарных строк: <b>{{ result.line_count|num }}</b>.</p>
+  <ul class="checks">
+    {% for c in result.checks %}
+    <li class="{% if c.ok %}ok{% else %}bad{% endif %}">
+      <div class="check-head"><span>{% if c.ok %}✓{% else %}✗{% endif %} <b>{{ c.title }}</b></span><small class="muted">проверено: {{ c.checked|num }}</small></div>
+      <div class="muted">{{ c.explain }}</div>
+      {% if c.problems %}
+      <ul class="problems">{% for p in c.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+      {% if c.problem_count > c.problems|length %}<small>всего расхождений: {{ c.problem_count }}</small>{% endif %}
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>

@@ -23,6 +23,7 @@
   <label>Товар
     <select name="product"><option value="">Все</option>{% for p in products %}<option value="{{ p.code }}" {% if f.product == p.code %}selected{% endif %}>{{ p.emoji }} {{ p.name }}</option>{% endfor %}</select>
   </label>
+  {% if f.category %}<input type="hidden" name="category" value="{{ f.category }}"><span class="chip chip-stage">статья: {{ f.category }}</span>{% endif %}
   <label class="short">День с <input type="number" min="1" name="day_from" value="{{ f.day_from|default_if_none:'' }}"></label>
   <label class="short">по <input type="number" min="1" name="day_to" value="{{ f.day_to|default_if_none:'' }}"></label>
   <label class="short">Сумма от, ₽ <input name="amount_min" inputmode="decimal" value="{{ f.amount_min|rub_plain }}"></label>

@@ -1,0 +1,130 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Финансы — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>💹 Финансы</h1>
+  <p class="lead">Все цифры считаются прямо из журнала операций. Нажмите на любую сумму — откроется журнал с тем же фильтром, и итог внизу журнала будет таким же.</p>
+</div>
+
+<form class="filters card" method="get">
+  <div class="seg">
+    {% for key, label in periods %}<a class="seg-item {% if period_key == key %}active{% endif %}" href="?period={{ key }}{% if store_f %}&store_f={{ store_f.number }}{% endif %}">{{ label }}</a>{% endfor %}
+  </div>
+  <label class="short">День с <input type="number" min="1" name="day_from" value="{{ day_from }}"></label>
+  <label class="short">по <input type="number" min="1" name="day_to" value="{{ day_to }}"></label>
+  {% if all_stores|length > 1 %}
+  <label>Точка <select name="store_f"><option value="">Вся сеть</option>{% for s in all_stores %}<option value="{{ s.number }}" {% if store_f.pk == s.pk %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+  {% endif %}
+  <button class="btn">Показать</button>
+</form>
+
+<div class="finance-grid">
+  <section class="card">
+    <h2 class="card-title">Результат за дни {{ day_from }}–{{ day_to }}{% if store_f %} · {{ store_f.name }}{% endif %}</h2>
+    <table class="statement">
+      <tr><td>Выручка <small class="muted">({{ report.sales_count|num }} продаж)</small></td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=sale">{{ report.revenue|rub }}</a></td></tr>
+      <tr><td>− Себестоимость проданного <small class="muted">средняя закупочная цена проданных штук</small></td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=sale">{{ report.cogs|rub }}</a></td></tr>
+      <tr class="subtotal"><td>= Валовая прибыль {% if report.margin is not None %}<small class="muted">маржа {{ report.margin|pct }}</small>{% endif %}</td><td class="num">{{ report.gross|rub }}</td></tr>
+      {% for cat, amount in report.expenses_by_category.items %}
+      <tr><td>− {{ expense_labels|get:cat|default:cat }}</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=expense&category={{ cat }}">{{ amount|rub }}</a></td></tr>
+      {% empty %}
+      <tr><td>− Операционные расходы</td><td class="num">{{ 0|rub }}</td></tr>
+      {% endfor %}
+      <tr class="total"><td>= Результат за период</td><td class="num {{ report.result|sign_class }}">{{ report.result|rub_signed }}</td></tr>
+      {% if report.capex %}
+      <tr><td>− Инвестиции в развитие <small class="muted">апгрейд, открытие точек</small></td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=capex">{{ report.capex|rub }}</a></td></tr>
+      <tr class="subtotal"><td>= Результат после инвестиций</td><td class="num {{ report.after_capex|sign_class }}">{{ report.after_capex|rub_signed }}</td></tr>
+      {% endif %}
+    </table>
+    <details class="explain">
+      <summary>Что входит в результат, а что нет</summary>
+      <ul>
+        <li><b>Входит:</b> выручка от продаж, себестоимость проданных штук (по средней цене закупки), аренда и зарплата.</li>
+        <li><b>Не входит — закупки:</b> купленный товар лежит на складе как запас. В расходы он попадает только когда продан, через себестоимость.</li>
+        <li><b>Не входит — деньги владельца:</b> вывод в кошелёк и вложение обратно — это перемещение денег, а не доход или расход магазина.</li>
+        <li><b>Не входит — переводы между точками и стартовый капитал.</b></li>
+        <li><b>Отдельной строкой — инвестиции:</b> апгрейд и открытие точек тратят деньги один раз ради будущей выручки.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Деньги в кассе{% if not store_f and all_stores|length > 1 %} (все точки){% endif %}</h2>
+    <table class="statement">
+      <tr><td>Касса на начало дня {{ day_from }}</td><td class="num">{{ report.cash_start|rub }}</td></tr>
+      {% if report.capital %}<tr><td>+ Стартовый капитал</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=capital">{{ report.capital|rub }}</a></td></tr>{% endif %}
+      <tr><td>+ Выручка</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=sale">{{ report.revenue|rub }}</a></td></tr>
+      <tr><td>− Закупки (оплата поставок)</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=delivery">{{ report.purchases|rub }}</a></td></tr>
+      <tr><td>− Расходы</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=expense">{{ report.expenses|rub }}</a></td></tr>
+      {% if report.capex %}<tr><td>− Инвестиции</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=capex">{{ report.capex|rub }}</a></td></tr>{% endif %}
+      <tr><td>− Владелец забрал себе</td><td class="num wallet-color"><a href="{% url 'journal' %}{{ jbase }}&kind=withdrawal">{{ report.withdrawals|rub }}</a></td></tr>
+      {% if report.investments %}<tr><td>+ Владелец вложил</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=investment">{{ report.investments|rub }}</a></td></tr>{% endif %}
+      {% if report.transfers_in or report.transfers_out %}
+      <tr><td>+ Переводы из других точек</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=transfer_in">{{ report.transfers_in|rub }}</a></td></tr>
+      <tr><td>− Переводы в другие точки</td><td class="num"><a href="{% url 'journal' %}{{ jbase }}&kind=transfer_out">{{ report.transfers_out|rub }}</a></td></tr>
+      {% endif %}
+      <tr class="total"><td>= Касса на конец дня {{ day_to }}</td><td class="num">{{ report.cash_end|rub }}</td></tr>
+    </table>
+    <p class="check {% if report.cash_bridge_end == report.cash_end %}ok{% else %}bad{% endif %}">{% if report.cash_bridge_end == report.cash_end %}✓ Мост сходится с суммой изменений кассы по журналу{% else %}✗ Мост не сходится: {{ report.cash_bridge_end|rub }}{% endif %}</p>
+
+    <h3>Товарный запас (по себестоимости)</h3>
+    <table class="statement">
+      <tr><td>Запас на начало</td><td class="num">{{ report.inventory_start|rub }}</td></tr>
+      <tr><td>+ Закуплено</td><td class="num">{{ report.purchases|rub }}</td></tr>
+      <tr><td>− Себестоимость проданного</td><td class="num">{{ report.cogs|rub }}</td></tr>
+      <tr class="total"><td>= Запас на конец</td><td class="num">{{ report.inventory_end|rub }}</td></tr>
+    </table>
+    <p class="check {% if report.inventory_bridge_end == report.inventory_end %}ok{% else %}bad{% endif %}">{% if report.inventory_bridge_end == report.inventory_end %}✓ Мост запаса сходится{% else %}✗ Мост запаса не сходится{% endif %}</p>
+  </section>
+
+  <section class="card owner-card">
+    <h2 class="card-title">👛 Кошелёк владельца</h2>
+    <p class="muted">Личные деньги игрока. Считаются отдельно от денег точек и не входят ни в выручку, ни в расходы.</p>
+    <div class="kpis">
+      <div class="kpi"><span>Забрано из бизнеса</span><b class="wallet-color">{{ owner.withdrawn|rub }}</b><small>за всё время</small></div>
+      <div class="kpi"><span>Вложено обратно</span><b>{{ owner.invested|rub }}</b></div>
+      <div class="kpi kpi--main"><span>В кошельке сейчас</span><b class="wallet-color">{{ owner.wallet|rub }}</b><small>= забрано − вложено</small></div>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'journal' %}?kind=withdrawal">Все выводы в журнале</a>
+  </section>
+</div>
+
+<section class="card">
+  <h2 class="card-title">По дням</h2>
+  <div class="grid-2">
+    <div class="chart-box"><div class="chart-title">Результат дня (выручка − себестоимость − расходы)</div>{% bar_chart series "result" %}</div>
+    <div class="chart-box"><div class="chart-title">Выручка</div>{% bar_chart series "revenue" %}</div>
+  </div>
+  <details class="explain">
+    <summary>Таблица по дням</summary>
+    <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th class="num">День</th><th class="num">Продаж</th><th class="num">Выручка</th><th class="num">Себестоимость</th><th class="num">Расходы</th><th class="num">Результат</th><th class="num">Касса на вечер</th></tr></thead>
+      <tbody>
+      {% for d in series reversed %}
+        <tr><td class="num"><a href="{% url 'journal' %}?day_from={{ d.day }}&day_to={{ d.day }}{% if store_f %}&store_f={{ store_f.number }}{% endif %}">{{ d.day }}</a></td><td class="num">{{ d.sales }}</td><td class="num">{{ d.revenue|rub }}</td><td class="num">{{ d.cogs|rub }}</td><td class="num">{{ d.expenses|rub }}</td><td class="num {{ d.result|sign_class }}">{{ d.result|rub_signed }}</td><td class="num">{{ d.cash|rub }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </details>
+</section>
+
+{% if per_store %}
+<section class="card table-card">
+  <div class="table-summary"><b>По точкам за дни {{ day_from }}–{{ day_to }}</b></div>
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Точка</th><th class="num">Выручка</th><th class="num">Себестоимость</th><th class="num">Расходы</th><th class="num">Результат</th><th class="num">Инвестиции</th><th class="num">Касса на конец</th></tr></thead>
+    <tbody>
+    {% for s, r in per_store %}
+      <tr><td><a href="?day_from={{ day_from }}&day_to={{ day_to }}&store_f={{ s.number }}">{{ s.name }}</a></td><td class="num">{{ r.revenue|rub }}</td><td class="num">{{ r.cogs|rub }}</td><td class="num">{{ r.expenses|rub }}</td><td class="num {{ r.result|sign_class }}">{{ r.result|rub_signed }}</td><td class="num">{{ r.capex|rub }}</td><td class="num">{{ r.cash_end|rub }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td><b>Сеть</b></td><td class="num"><b>{{ report.revenue|rub }}</b></td><td class="num"><b>{{ report.cogs|rub }}</b></td><td class="num"><b>{{ report.expenses|rub }}</b></td><td class="num"><b>{{ report.result|rub_signed }}</b></td><td class="num"><b>{{ report.capex|rub }}</b></td><td class="num"><b>{{ report.cash_end|rub }}</b></td></tr></tfoot>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,5 +1,5 @@
 {% load game_tags %}
-<div id="daybar" class="daybar card" hx-get="{% url 'daybar' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+<div id="daybar" class="daybar card" hx-get="{% url 'daybar' %}" hx-trigger="state-changed from:body" hx-sync="this:queue last" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
   <div class="daybar-text">
     <b>Утро {{ game.day }}-го дня.</b> Закупите товар и выставьте цены — потом откройте магазин.
     <div class="hint">Вечером спишутся расходы: {% for e in store.format_spec.expenses %}{{ e.label|lower }} {{ e.amount|rub }}{% if not forloop.last %}, {% endif %}{% endfor %}.</div>

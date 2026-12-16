@@ -1,5 +1,5 @@
 {% load game_tags %}
-<section id="panels" class="card panels" hx-get="{% url 'panels' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+<section id="panels" class="card panels" hx-get="{% url 'panels' %}" hx-trigger="state-changed from:body" hx-sync="this:queue last" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
   <div class="panel-tabs" role="tablist">
     <button type="button" role="tab" data-tab="buy" class="active">🛒 Закупить</button>
     <button type="button" role="tab" data-tab="sell">🧾 Продать</button>

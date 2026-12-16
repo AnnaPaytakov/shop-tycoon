@@ -1,0 +1,42 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Товары — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>📦 Товары и остатки</h1>
+  <p class="lead">Остаток, товар в пути, цены и себестоимость по средней. «Хватит на» — остаток, делённый на прогноз спроса из адаптации. Продажи — за последние 7 дней.</p>
+</div>
+<form class="filters card" hx-get="{% url 'products' %}" hx-target="#products-table" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, input changed delay:300ms from:input[type=search], submit">
+  <label>Поиск <input type="search" name="q" value="{{ f.q }}" placeholder="название товара"></label>
+  {% if multi %}
+  <label>Точка
+    <select name="store_f"><option value="">Все точки</option>{% for s in all_stores %}<option value="{{ s.number }}" {% if f.store == s.number|stringformat:'d' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+  </label>
+  {% else %}<input type="hidden" name="store_f" value="{{ f.store }}">{% endif %}
+  <label>Категория
+    <select name="category"><option value="">Все</option>{% for code, name in categories.items %}<option value="{{ code }}" {% if f.category == code %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  </label>
+  <label>Состояние
+    <select name="status">
+      <option value="">Все</option>
+      <option value="out" {% if f.status == 'out' %}selected{% endif %}>Нет в наличии</option>
+      <option value="low" {% if f.status == 'low' %}selected{% endif %}>Кончается (меньше дня)</option>
+      <option value="ok" {% if f.status == 'ok' %}selected{% endif %}>В порядке</option>
+    </select>
+  </label>
+  <label>Сортировка
+    <select name="sort">
+      <option value="name" {% if f.sort == 'name' %}selected{% endif %}>по порядку</option>
+      <option value="qty" {% if f.sort == 'qty' %}selected{% endif %}>остаток ↓</option>
+      <option value="days" {% if f.sort == 'days' %}selected{% endif %}>хватит на ↑</option>
+      <option value="sold" {% if f.sort == 'sold' %}selected{% endif %}>продано ↓</option>
+      <option value="revenue" {% if f.sort == 'revenue' %}selected{% endif %}>выручка ↓</option>
+      <option value="margin" {% if f.sort == 'margin' %}selected{% endif %}>маржа ↓</option>
+      <option value="value" {% if f.sort == 'value' %}selected{% endif %}>стоимость запаса ↓</option>
+    </select>
+  </label>
+  <div class="filters-actions"><a class="btn btn-ghost" href="{% url 'products' %}">Сбросить</a></div>
+</form>
+{% include "game/partials/products_table.html" %}
+{% endblock %}

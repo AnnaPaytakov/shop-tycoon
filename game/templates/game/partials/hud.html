@@ -1,5 +1,5 @@
 {% load game_tags %}
-<div id="hud" class="hud" hx-get="{% url 'hud' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+<div id="hud" class="hud" hx-get="{% url 'hud' %}" hx-trigger="state-changed from:body" hx-sync="this:queue last" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
   <div class="hud-day">
     <span class="chip chip-stage">{{ hud.stage_name }}</span>
     <span class="hud-day-num">День {{ game.day }}<small>, утро</small></span>

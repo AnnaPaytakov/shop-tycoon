@@ -1,5 +1,5 @@
 {% load game_tags %}
-<div id="scene" class="scene scene--{{ store.fmt }}" hx-get="{% url 'scene' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target" data-store="{{ store.pk }}">
+<div id="scene" class="scene scene--{{ store.fmt }}" hx-get="{% url 'scene' %}" hx-trigger="state-changed from:body" hx-sync="this:queue last" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target" data-store="{{ store.pk }}">
   <div class="sky" aria-hidden="true"><span class="sun"></span><span class="cloud c1"></span><span class="cloud c2"></span></div>
   <div class="district-tag" title="{{ district.note }}">{{ district.emoji }} {{ district.name }}</div>
   <div class="building">

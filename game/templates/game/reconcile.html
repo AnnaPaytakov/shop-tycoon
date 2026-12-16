@@ -1,0 +1,13 @@
+{% extends "game/base.html" %}
+{% block title %}Сверка — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>🔎 Сверка итогов с журналом</h1>
+  <p class="lead">Журнал перебирается целиком, всё пересчитывается заново и сравнивается с тем, что хранится в базе (кассы, склад, кошелёк) и что показывают отчёты. Та же проверка запускается в тестах и командой <code>python manage.py reconcile</code>.</p>
+</div>
+<div class="card">
+  <button class="btn btn-primary btn-big" hx-get="{% url 'reconcile' %}?run=1" hx-target="#reconcile-result" hx-indicator="#reconcile-spin">Проверить сейчас</button>
+  <span id="reconcile-spin" class="htmx-indicator muted">проверяю…</span>
+</div>
+<div id="reconcile-result">{% if result %}{% include "game/partials/reconcile_result.html" %}{% endif %}</div>
+{% endblock %}

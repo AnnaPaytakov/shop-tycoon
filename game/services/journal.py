@@ -13,6 +13,7 @@ from ..models import Game, Operation, OpKind, Product, Source
 class JournalFilter:
     store: str = ""  # номер точки или пусто
     kind: str = ""
+    category: str = ""  # статья расхода или инвестиций (rent, salary, upgrade, open)
     source: str = ""
     product: str = ""  # код товара
     day_from: int | None = None
@@ -39,6 +40,7 @@ class JournalFilter:
         return cls(
             store=(params.get("store_f") or "").strip(),
             kind=kind if kind in OpKind.values else "",
+            category=(params.get("category") or "").strip(),
             source=source if source in Source.values else "",
             product=(params.get("product") or "").strip(),
             day_from=int_or_none("day_from"),
@@ -51,7 +53,7 @@ class JournalFilter:
     @property
     def active(self) -> bool:
         return any(
-            [self.store, self.kind, self.source, self.product, self.day_from, self.day_to, self.q,
+            [self.store, self.kind, self.category, self.source, self.product, self.day_from, self.day_to, self.q,
              self.amount_min is not None, self.amount_max is not None]
         )
 
@@ -62,6 +64,8 @@ def filtered(game: Game, f: JournalFilter):
         qs = qs.filter(store__number=int(f.store))
     if f.kind:
         qs = qs.filter(kind=f.kind)
+    if f.category:
+        qs = qs.filter(category=f.category)
     if f.source:
         qs = qs.filter(source=f.source)
     if f.product:

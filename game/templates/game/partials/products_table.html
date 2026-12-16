@@ -1,0 +1,45 @@
+{% load game_tags %}
+<div id="products-table" class="card table-card" hx-disinherit="hx-swap hx-target">
+  <div class="table-summary">
+    <span>Позиций: <b>{{ rows|length }}</b>{% if totals.out %} · нет в наличии: <b class="neg">{{ totals.out }}</b>{% endif %}{% if totals.low %} · кончается: <b class="warn-color">{{ totals.low }}</b>{% endif %}</span>
+  </div>
+  <div class="table-wrap">
+  <table class="data products">
+    <thead>
+      <tr>
+        <th>Товар</th>{% if multi %}<th>Точка</th>{% endif %}
+        <th class="num">Остаток</th><th class="num">В пути</th><th class="num">Цена</th><th class="num">Себест. шт.</th>
+        <th class="num">Маржа</th><th class="num">Продано 7 дн.</th><th class="num">Прогноз/день</th><th class="num">Хватит на</th><th class="num">Запас по себест.</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="status-row-{{ r.status }}">
+        <td data-label="Товар">{{ r.product.emoji }} {{ r.product.name }}<br><small class="muted">{{ r.product.category_name }}</small></td>
+        {% if multi %}<td data-label="Точка">{{ r.store.name }}</td>{% endif %}
+        <td class="num" data-label="Остаток"><b>{{ r.item.qty }}</b>{% if r.status == 'out' %} <span class="badge kind-expense">нет</span>{% elif r.status == 'low' %} <span class="badge kind-capex">мало</span>{% endif %}</td>
+        <td class="num" data-label="В пути">{% if r.incoming %}🚚 {{ r.incoming }}{% else %}—{% endif %}</td>
+        <td class="num" data-label="Цена">{{ r.item.price|rub }}</td>
+        <td class="num" data-label="Себест.">{% if r.avg_cost is not None %}{{ r.avg_cost|rub }}{% else %}—{% endif %}</td>
+        <td class="num" data-label="Маржа">{{ r.margin|pct }}</td>
+        <td class="num" data-label="Продано">{{ r.sold_units }} шт.<br><small class="muted">{{ r.sold_revenue|rub }}</small></td>
+        <td class="num" data-label="Прогноз">{{ r.forecast|floatformat:1 }}</td>
+        <td class="num" data-label="Хватит на">{% if r.days_left is not None %}{{ r.days_left|floatformat:1 }} дн.{% else %}—{% endif %}</td>
+        <td class="num" data-label="Запас">{{ r.item.cost_value|rub }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="11" class="empty">Ничего не найдено.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="11"><div class="totals">
+        <span>Остаток всего: <b>{{ totals.units|num }} шт.</b></span>
+        <span>В пути: <b>{{ totals.incoming|num }} шт.</b></span>
+        <span>Запас по себестоимости: <b>{{ totals.value|rub }}</b></span>
+        <span>По ценам продажи: <b>{{ totals.retail|rub }}</b></span>
+        <span>Продано за 7 дней: <b>{{ totals.sold_units|num }} шт. на {{ totals.sold_revenue|rub }}</b></span>
+      </div></td></tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
