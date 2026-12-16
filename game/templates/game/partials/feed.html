@@ -2,7 +2,7 @@
   {% for e in events %}
   <li class="feed-item feed-item--{{ e.kind }}">
     <span class="feed-icon">{{ e.icon }}</span>
-    <span class="feed-text"><small>День {{ e.day }}{% if e.store and game.stores.count > 1 %} · {{ e.store.name }}{% endif %}</small>{{ e.text }}</span>
+    <span class="feed-text"><small>День {{ e.day }}{% if e.store and hud.stores|length > 1 %} · {{ e.store.name }}{% endif %}</small>{{ e.text }}</span>
   </li>
   {% empty %}
   <li class="feed-empty">Пока тихо.</li>
