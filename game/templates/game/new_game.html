@@ -1,0 +1,31 @@
+{% extends "game/base.html" %}
+{% block title %}Новая игра — От ларька до сети{% endblock %}
+{% block body_class %}page-start{% endblock %}
+{% block content %}
+<div class="start">
+  <section class="start-hero">
+    <div class="start-art" aria-hidden="true">🏪 → 🏬 → 🏙️</div>
+    <h1>От ларька до торговой сети</h1>
+    <p class="lead">Начните с маленького ларька у метро: закупайте товар, ставьте цены, следите за деньгами — и вырастите бизнес до сети магазинов.</p>
+    <ul class="start-points">
+      <li>💰 Касса точки и 👛 кошелёк владельца — разные деньги. Заберите себе прибыль, но не оставьте магазин без оборотных средств.</li>
+      <li>📒 Каждая поставка, продажа и расход — запись в журнале с «было → стало». Итоги всегда можно сверить.</li>
+      <li>🤖 Настройте автозаказ, когда товар заканчивается, и перематывайте дни.</li>
+      <li>🧠 Покупатели запоминают пустые полки и привыкают к ценам — спрос подстраивается под ваши решения.</li>
+    </ul>
+  </section>
+  <form method="post" class="card start-form">
+    {% csrf_token %}
+    <h2>Новая игра</h2>
+    {% if existing %}
+    <p class="warn">Сейчас идёт игра «{{ existing.name }}» (день {{ existing.day }}). Новая игра удалит это сохранение.</p>
+    {% endif %}
+    <label>Название бизнеса <input name="name" value="Мой бизнес" maxlength="80"></label>
+    <label>Название ларька <input name="store_name" value="Ларёк у метро" maxlength="80"></label>
+    <label>Зерно случайности <small class="muted">(необязательно: с одним зерном игра повторяется один в один)</small>
+      <input name="seed" inputmode="numeric" placeholder="случайное"></label>
+    <button class="btn btn-primary btn-big btn-block">Открыть ларёк</button>
+    {% if existing %}<a class="btn btn-ghost btn-block" href="{% url 'play' %}">Вернуться к текущей игре</a>{% endif %}
+  </form>
+</div>
+{% endblock %}

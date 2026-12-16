@@ -1,0 +1,10 @@
+<ul id="feed" class="feed" hx-get="{% url 'feed' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+  {% for e in events %}
+  <li class="feed-item feed-item--{{ e.kind }}">
+    <span class="feed-icon">{{ e.icon }}</span>
+    <span class="feed-text"><small>День {{ e.day }}{% if e.store and game.stores.count > 1 %} · {{ e.store.name }}{% endif %}</small>{{ e.text }}</span>
+  </li>
+  {% empty %}
+  <li class="feed-empty">Пока тихо.</li>
+  {% endfor %}
+</ul>

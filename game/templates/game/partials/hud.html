@@ -1,0 +1,31 @@
+{% load game_tags %}
+<div id="hud" class="hud" hx-get="{% url 'hud' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+  <div class="hud-day">
+    <span class="chip chip-stage">{{ hud.stage_name }}</span>
+    <span class="hud-day-num">День {{ game.day }}<small>, утро</small></span>
+  </div>
+  {% if hud.stores|length > 1 %}
+  <label class="hud-store">
+    <span class="sr-only">Точка</span>
+    <select onchange="location.search='?store='+this.value">
+      {% for s in hud.stores %}<option value="{{ s.number }}" {% if s.pk == store.pk %}selected{% endif %}>{{ s.format_spec.emoji }} {{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <div class="stat stat-cash {% if store.cash < 0 %}is-neg{% endif %}" title="Деньги в кассе точки «{{ store.name }}»">
+    <span class="stat-label">💰 Касса{% if hud.stores|length > 1 %} точки{% endif %}</span>
+    <span class="stat-value" data-counter>{{ store.cash|rub }}</span>
+    {% if hud.reserved %}<span class="stat-note">свободно {{ hud.free_cash|rub }}</span>{% endif %}
+    {% if store.cash < 0 %}<span class="stat-note">кассовый разрыв</span>{% endif %}
+  </div>
+  <div class="stat stat-wallet" title="Деньги, которые вы забрали себе. Это не деньги магазина.">
+    <span class="stat-label">👛 Кошелёк владельца</span>
+    <span class="stat-value">{{ game.owner_wallet|rub }}</span>
+  </div>
+  {% if hud.yesterday %}
+  <div class="stat stat-result" title="Выручка − себестоимость − расходы за вчера (вся сеть)">
+    <span class="stat-label">📈 Итог вчера</span>
+    <span class="stat-value {{ hud.yesterday.result|sign_class }}">{{ hud.yesterday.result|rub_signed }}</span>
+  </div>
+  {% endif %}
+</div>

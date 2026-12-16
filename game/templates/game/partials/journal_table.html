@@ -1,0 +1,60 @@
+{% load game_tags %}
+<div id="journal-table" class="card table-card" hx-disinherit="hx-swap hx-target">
+  <div class="table-summary">
+    Найдено <b>{{ totals.n|num }}</b> операций{% if f.active %} по фильтру{% endif %}.
+    <span class="muted">Страница {{ page.number }} из {{ page.paginator.num_pages }}.</span>
+  </div>
+  <div class="table-wrap">
+  <table class="data journal">
+    <thead>
+      <tr>
+        <th class="num">№</th><th class="num">День</th><th>Точка</th><th>Тип</th><th>Источник</th><th>Описание</th>
+        <th class="num">Сумма</th><th class="num">Касса: было → стало</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for op in page.object_list %}
+      <tr class="row-{{ op.kind }}">
+        <td class="num" data-label="№">{{ op.seq }}</td>
+        <td class="num" data-label="День">{{ op.day }}</td>
+        <td data-label="Точка">{{ op.store.name }}</td>
+        <td data-label="Тип"><span class="badge kind-{{ op.kind }}">{{ op.get_kind_display }}</span></td>
+        <td data-label="Источник"><span class="src src-{{ op.source }}">{% if op.source == 'rule' %}🤖 {% endif %}{{ op.get_source_display }}</span></td>
+        <td class="desc" data-label="Описание">{{ op.description }}</td>
+        <td class="num" data-label="Сумма">{{ op.amount|rub }}</td>
+        <td class="num nowrap" data-label="Касса">{{ op.cash_before|rub }} → <b>{{ op.cash_after|rub }}</b> <span class="delta {{ op.cash_delta|sign_class }}">{{ op.cash_delta|rub_signed }}</span></td>
+        <td><button class="link-btn" type="button" hx-get="{% url 'operation_detail' op.pk %}" hx-target="#detail-{{ op.pk }}" data-toggle-detail="detail-{{ op.pk }}" aria-label="Подробности операции №{{ op.seq }}">подробно</button></td>
+      </tr>
+      <tr class="detail-row"><td colspan="9" id="detail-{{ op.pk }}"></td></tr>
+    {% empty %}
+      <tr><td colspan="9" class="empty">Операций не найдено.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="9">
+          <div class="totals">
+            <span>Изменение касс: <b class="{{ totals.cash|sign_class }}">{{ totals.cash|rub_signed }}</b></span>
+            <span>Выручка: <b>{{ totals.revenue|rub }}</b></span>
+            <span>Себестоимость: <b>{{ totals.cogs|rub }}</b></span>
+            <span>Закупки: <b>{{ totals.purchases|rub }}</b></span>
+            <span>Расходы: <b>{{ totals.expenses|rub }}</b></span>
+            <span>Результат: <b class="{{ totals.result|sign_class }}">{{ totals.result|rub_signed }}</b></span>
+            {% if totals.capex %}<span>Инвестиции: <b>{{ totals.capex|rub }}</b></span>{% endif %}
+            <span class="wallet-color">Владелец забрал: <b>{{ totals.withdrawals|rub }}</b>{% if totals.investments %}, вложил: <b>{{ totals.investments|rub }}</b>{% endif %}</span>
+          </div>
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pager">
+    {% if page.has_previous %}<a hx-get="{% url 'journal' %}{% qs page=1 %}" hx-target="#journal-table" hx-swap="outerHTML" hx-push-url="true" href="{% qs page=1 %}">« первая</a>
+    <a hx-get="{% url 'journal' %}{% qs page=page.previous_page_number %}" hx-target="#journal-table" hx-swap="outerHTML" hx-push-url="true" href="{% qs page=page.previous_page_number %}">‹ назад</a>{% endif %}
+    <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a hx-get="{% url 'journal' %}{% qs page=page.next_page_number %}" hx-target="#journal-table" hx-swap="outerHTML" hx-push-url="true" href="{% qs page=page.next_page_number %}">вперёд ›</a>
+    <a hx-get="{% url 'journal' %}{% qs page=page.paginator.num_pages %}" hx-target="#journal-table" hx-swap="outerHTML" hx-push-url="true" href="{% qs page=page.paginator.num_pages %}">последняя »</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>

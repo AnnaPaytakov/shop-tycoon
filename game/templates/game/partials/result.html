@@ -1,0 +1,18 @@
+{% load game_tags %}
+{% if error %}
+<div class="result result--error" role="alert">
+  <div class="result-title">⛔ Не получилось</div>
+  <p>{{ error }}</p>
+</div>
+{% elif message %}
+<div class="result result--ok"><div class="result-title">✅ {{ message }}</div></div>
+{% elif result %}
+<div class="result result--ok">
+  <div class="result-title">✅ {{ result.title }}</div>
+  {% if result.note %}<p class="result-note">{{ result.note }}</p>{% endif %}
+  {% if result.order and not result.operations %}
+    <p>Заказ №{{ result.order.pk }} у «{{ result.order.supplier.name }}» на {{ result.order.total|rub }}.</p>
+  {% endif %}
+  {% for op in result.operations %}{% include "game/partials/op_card.html" %}{% endfor %}
+</div>
+{% endif %}

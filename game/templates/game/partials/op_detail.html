@@ -1,0 +1,38 @@
+{% load game_tags %}
+<div class="op-detail">
+  <div class="op-detail-grid">
+    <div>
+      <h4>Деньги</h4>
+      <div class="flow"><span class="flow-label">💰 Касса «{{ op.store.name }}»</span><span class="flow-before">{{ op.cash_before|rub }}</span><span class="flow-arrow">→</span><span class="flow-after">{{ op.cash_after|rub }}</span><span class="delta {{ op.cash_delta|sign_class }}">{{ op.cash_delta|rub_signed }}</span></div>
+      {% if op.wallet_before is not None %}
+      <div class="flow"><span class="flow-label">👛 Кошелёк владельца</span><span class="flow-before">{{ op.wallet_before|rub }}</span><span class="flow-arrow">→</span><span class="flow-after">{{ op.wallet_after|rub }}</span></div>
+      {% endif %}
+      {% if op.kind == 'sale' %}
+      <p class="muted">Себестоимость проданного: {{ op.cogs|rub }} · валовая прибыль: {{ op.gross|rub }}</p>
+      {% endif %}
+      <p class="muted">Источник: {{ op.get_source_display }}{% if op.rule %} · правило «{{ op.rule }}»{% endif %}{% if op.order %} · заказ №{{ op.order.pk }} у «{{ op.order.supplier.name }}» (оформлен в день {{ op.order.created_day }}){% endif %}{% if op.group %} · связанная группа {{ op.group|slice:":8" }}{% endif %}</p>
+    </div>
+    {% with lines=op.lines.all %}
+    {% if lines %}
+    <div>
+      <h4>Позиции</h4>
+      <table class="mini">
+        <thead><tr><th>Товар</th><th class="num">Кол-во</th><th class="num">Цена</th><th class="num">Сумма</th><th class="num">Себест.</th><th class="num">Остаток</th></tr></thead>
+        <tbody>
+        {% for line in lines %}
+          <tr>
+            <td>{{ line.product.emoji }} {{ line.product.name }}</td>
+            <td class="num">{{ line.qty }}</td>
+            <td class="num">{{ line.unit_price|rub }}</td>
+            <td class="num">{{ line.amount|rub }}</td>
+            <td class="num">{{ line.cost_amount|rub }}</td>
+            <td class="num nowrap">{{ line.stock_before }} → <b>{{ line.stock_after }}</b></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% endwith %}
+  </div>
+</div>

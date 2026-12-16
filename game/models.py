@@ -313,6 +313,11 @@ class Operation(models.Model):
     def stock_lines_sign(self) -> int:
         return STOCK_SIGN.get(self.kind, 0)
 
+    @property
+    def gross(self) -> int:
+        """Валовая прибыль продажи: выручка − себестоимость."""
+        return self.amount - self.cogs
+
 
 class OperationLine(models.Model):
     operation = models.ForeignKey(Operation, on_delete=models.CASCADE, related_name="lines")

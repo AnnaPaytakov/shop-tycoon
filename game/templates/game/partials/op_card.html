@@ -1,0 +1,26 @@
+{% load game_tags %}
+<div class="op-card op-card--{{ op.kind }}">
+  <div class="op-head">
+    <span class="badge kind-{{ op.kind }}">{{ op.get_kind_display }}</span>
+    <span class="muted">№{{ op.seq }} · день {{ op.day }} · {{ op.store.name }}</span>
+  </div>
+  <div class="op-desc">{{ op.description }}</div>
+  <div class="flow">
+    <span class="flow-label">💰 Касса</span>
+    <span class="flow-before">{{ op.cash_before|rub }}</span><span class="flow-arrow">→</span><span class="flow-after">{{ op.cash_after|rub }}</span>
+    <span class="delta {{ op.cash_delta|sign_class }}">{{ op.cash_delta|rub_signed }}</span>
+  </div>
+  {% if op.wallet_before is not None %}
+  <div class="flow">
+    <span class="flow-label">👛 Кошелёк</span>
+    <span class="flow-before">{{ op.wallet_before|rub }}</span><span class="flow-arrow">→</span><span class="flow-after">{{ op.wallet_after|rub }}</span>
+  </div>
+  {% endif %}
+  {% for line in op.lines.all %}
+  <div class="flow flow--stock">
+    <span class="flow-label">{{ line.product.emoji }} {{ line.product.name }}</span>
+    <span class="flow-before">{{ line.stock_before }}</span><span class="flow-arrow">→</span><span class="flow-after">{{ line.stock_after }} шт.</span>
+    <span class="muted">{{ line.qty }} × {{ line.unit_price|rub }}</span>
+  </div>
+  {% endfor %}
+</div>

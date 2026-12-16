@@ -1,0 +1,54 @@
+{% load game_tags %}
+<div id="scene" class="scene scene--{{ store.fmt }}" hx-get="{% url 'scene' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target" data-store="{{ store.pk }}">
+  <div class="sky" aria-hidden="true"><span class="sun"></span><span class="cloud c1"></span><span class="cloud c2"></span></div>
+  <div class="district-tag" title="{{ district.note }}">{{ district.emoji }} {{ district.name }}</div>
+  <div class="building">
+    <div class="sign"><span>{{ fmt.emoji }}</span> {{ store.name }}</div>
+    <div class="awning" aria-hidden="true"></div>
+    <div class="window">
+      <div class="shelves">
+        {% for r in rows %}
+        <div class="slot slot--{{ r.status }}" data-product="{{ r.product.pk }}" data-emoji="{{ r.product.emoji }}"
+             title="{{ r.product.name }}: {{ r.item.qty }} шт. по {{ r.item.price|rub }}{% if r.days_left is not None %}, хватит примерно на {{ r.days_left|num }} дн.{% endif %}">
+          <span class="slot-emoji">{{ r.product.emoji }}</span>
+          <span class="slot-qty" data-qty>{{ r.item.qty }}</span>
+          <span class="slot-name">{{ r.product.name }}</span>
+          <span class="slot-price">{{ r.item.price|rub }}</span>
+          <span class="slot-fill" aria-hidden="true"><i style="width: {{ r.fill }}%"></i></span>
+          {% if r.incoming %}<span class="slot-incoming" title="Едет по заказу">🚚 +{{ r.incoming }}</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="counter">
+      <span class="seller" aria-hidden="true">💁</span>
+      <span class="register {% if store.cash < 0 %}is-neg{% endif %}" title="Касса точки"><span aria-hidden="true">🧾</span> <b data-cash>{{ store.cash|rub }}</b></span>
+    </div>
+  </div>
+  <div class="street" id="street" aria-hidden="true"></div>
+  <div class="scene-meta">
+    <span>📦 Склад: <b>{{ units }}</b> / {{ store.capacity }} шт.</span>
+    {% if incoming_units %}<span>🚚 В пути: <b>{{ incoming_units }}</b> шт.</span>{% endif %}
+    <span>👥 ~{{ fmt.traffic }} покупателей в день</span>
+  </div>
+  {% if show_tutorial %}
+  <div class="tutorial">
+    <h3>С чего начать</h3>
+    <ol>
+      <li><b>Закупите товар</b> на оптовом рынке (панель справа). В кассе {{ store.cash|rub }}.</li>
+      <li><b>Откройте магазин</b> — придут покупатели. Чего нет на полке, того не купят.</li>
+      <li>Заберите часть прибыли в <b>кошелёк владельца</b> и настройте <b>автозаказ</b>.</li>
+    </ol>
+  </div>
+  {% endif %}
+  {% if pending %}
+  <div class="trucks">
+    {% for o in pending %}
+    <div class="truck" title="{% for l in o.lines.all %}{{ l.product.name }} ×{{ l.qty }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+      {{ o.supplier.emoji }} №{{ o.pk }} · приедет в день {{ o.eta_day }} · {{ o.total|rub }}
+      <button class="link-btn" hx-post="{% url 'act_cancel_order' o.pk %}" hx-target="#action-result" hx-confirm="Отменить заказ №{{ o.pk }}? Деньги за него ещё не списаны.">отменить</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>

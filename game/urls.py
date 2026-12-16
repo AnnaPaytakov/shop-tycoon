@@ -1,7 +1,23 @@
 from django.urls import path
 
-from . import views
+from .views import actions, journal, play
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", play.home, name="home"),
+    path("new/", play.new_game_view, name="new_game"),
+    path("play/", play.play, name="play"),
+    path("play/scene/", play.scene, name="scene"),
+    path("play/panels/", play.panels, name="panels"),
+    path("hud/", play.hud, name="hud"),
+    path("feed/", play.feed, name="feed"),
+    path("act/buy/", actions.buy, name="act_buy"),
+    path("act/sell/", actions.sell, name="act_sell"),
+    path("act/withdraw/", actions.withdraw, name="act_withdraw"),
+    path("act/invest/", actions.invest, name="act_invest"),
+    path("act/transfer/", actions.transfer, name="act_transfer"),
+    path("act/price/", actions.set_price, name="act_price"),
+    path("act/order/<int:order_id>/cancel/", actions.cancel_order, name="act_cancel_order"),
+    path("journal/", journal.journal, name="journal"),
+    path("journal/export.csv", journal.journal_csv, name="journal_csv"),
+    path("journal/<int:op_id>/", journal.operation_detail, name="operation_detail"),
 ]

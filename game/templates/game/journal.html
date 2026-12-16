@@ -1,0 +1,36 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}Журнал операций{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>📒 Журнал операций</h1>
+  <p class="lead">Каждое изменение денег и товара — одна запись с «было → стало». Записи не редактируются и не удаляются. Итоги внизу считаются по всему фильтру, а не только по странице.</p>
+</div>
+<form class="filters card" hx-get="{% url 'journal' %}" hx-target="#journal-table" hx-swap="outerHTML" hx-push-url="true"
+      hx-trigger="change, input changed delay:350ms from:input[type=search], submit">
+  <label>Поиск <input type="search" name="q" value="{{ f.q }}" placeholder="№, товар или текст"></label>
+  {% if all_stores|length > 1 %}
+  <label>Точка
+    <select name="store_f"><option value="">Все</option>{% for s in all_stores %}<option value="{{ s.number }}" {% if f.store == s.number|stringformat:'d' %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+  </label>
+  {% endif %}
+  <label>Тип
+    <select name="kind"><option value="">Все</option>{% for v, l in kinds %}<option value="{{ v }}" {% if f.kind == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </label>
+  <label>Источник
+    <select name="source"><option value="">Все</option>{% for v, l in sources %}<option value="{{ v }}" {% if f.source == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  </label>
+  <label>Товар
+    <select name="product"><option value="">Все</option>{% for p in products %}<option value="{{ p.code }}" {% if f.product == p.code %}selected{% endif %}>{{ p.emoji }} {{ p.name }}</option>{% endfor %}</select>
+  </label>
+  <label class="short">День с <input type="number" min="1" name="day_from" value="{{ f.day_from|default_if_none:'' }}"></label>
+  <label class="short">по <input type="number" min="1" name="day_to" value="{{ f.day_to|default_if_none:'' }}"></label>
+  <label class="short">Сумма от, ₽ <input name="amount_min" inputmode="decimal" value="{{ f.amount_min|rub_plain }}"></label>
+  <label class="short">до, ₽ <input name="amount_max" inputmode="decimal" value="{{ f.amount_max|rub_plain }}"></label>
+  <div class="filters-actions">
+    <a class="btn btn-ghost" href="{% url 'journal' %}">Сбросить</a>
+    <a class="btn btn-ghost" href="{% url 'journal_csv' %}{% qs page=None %}">⬇ CSV</a>
+  </div>
+</form>
+{% include "game/partials/journal_table.html" %}
+{% endblock %}

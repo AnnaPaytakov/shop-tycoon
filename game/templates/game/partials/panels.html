@@ -1,0 +1,109 @@
+{% load game_tags %}
+<section id="panels" class="card panels" hx-get="{% url 'panels' %}" hx-trigger="state-changed from:body" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+  <div class="panel-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="buy" class="active">🛒 Закупить</button>
+    <button type="button" role="tab" data-tab="sell">🧾 Продать</button>
+    <button type="button" role="tab" data-tab="money">👛 Деньги</button>
+    <button type="button" role="tab" data-tab="prices">🏷️ Цены</button>
+  </div>
+
+  {# --- Закупка --- #}
+  <form class="panel active" data-panel="buy" data-buy-form data-cash="{{ hud.free_cash }}"
+        hx-post="{% url 'act_buy' %}" hx-target="#action-result" hx-disabled-elt="find button[type=submit]">
+    <div class="supplier-pick">
+      {% for s in suppliers %}
+      <label class="supplier {% if not s.open %}is-locked{% endif %}">
+        <input type="radio" name="supplier" value="{{ s.supplier.pk }}" {% if forloop.first %}checked{% endif %} {% if not s.open %}disabled{% endif %}
+               data-lead="{{ s.supplier.lead_days }}" data-min="{{ s.supplier.min_batch }}">
+        <span class="supplier-name">{{ s.supplier.emoji }} {{ s.supplier.name }}</span>
+        <small>{% if s.open %}{% if s.supplier.lead_days %}через {{ s.supplier.lead_days }} дн.{% else %}сразу{% endif %} · {{ s.supplier.price_pct }}% цены · от {{ s.supplier.min_batch }} шт.{% else %}🔒 этап «{{ s.stage_name }}»{% endif %}</small>
+      </label>
+      {% endfor %}
+    </div>
+    <table class="mini">
+      <thead><tr><th>Товар</th><th class="num">Есть</th><th class="num">Цена</th><th class="num">Штук</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr data-costs="{{ costs|get:r.product.pk|to_json|force_escape }}">
+          <td>{{ r.product.emoji }} {{ r.product.name }}</td>
+          <td class="num">{{ r.item.qty }}{% if r.incoming %}<small class="muted"> +{{ r.incoming }}</small>{% endif %}</td>
+          <td class="num" data-cost>—</td>
+          <td class="num"><input class="qty" type="number" min="0" step="1" name="qty_{{ r.product.pk }}" inputmode="numeric" placeholder="0" aria-label="Сколько закупить: {{ r.product.name }}"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="form-total">
+      Итого <b data-total>0 ₽</b> · свободных денег останется <b data-after>{{ hud.free_cash|rub }}</b>
+      <div class="hint" data-hint></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">Закупить</button>
+  </form>
+
+  {# --- Продажа у прилавка --- #}
+  <form class="panel" data-panel="sell" data-sell-form hx-post="{% url 'act_sell' %}" hx-target="#action-result" hx-disabled-elt="find button[type=submit]">
+    <p class="hint">К прилавку подошёл покупатель. Продажа идёт по текущей цене и проводится так же, как покупки в течение дня.</p>
+    <table class="mini">
+      <thead><tr><th>Товар</th><th class="num">Есть</th><th class="num">Цена</th><th class="num">Штук</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr data-price="{{ r.item.price }}">
+          <td>{{ r.product.emoji }} {{ r.product.name }}</td>
+          <td class="num">{{ r.item.qty }}</td>
+          <td class="num">{{ r.item.price|rub }}</td>
+          <td class="num"><input class="qty" type="number" min="0" max="{{ r.item.qty }}" step="1" name="qty_{{ r.product.pk }}" inputmode="numeric" placeholder="0" {% if not r.item.qty %}disabled title="Нет на складе"{% endif %} aria-label="Сколько продать: {{ r.product.name }}"></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="form-total">Покупатель заплатит <b data-total>0 ₽</b></div>
+    <button type="submit" class="btn btn-primary btn-block">Продать</button>
+  </form>
+
+  {# --- Деньги владельца --- #}
+  <div class="panel" data-panel="money">
+    <div class="money-cards">
+      <div class="money-card money-card--cash">
+        <span>💰 Касса «{{ store.name }}»</span>
+        <b>{{ store.cash|rub }}</b>
+        {% if hud.reserved %}<small>свободно {{ hud.free_cash|rub }}, ещё {{ hud.reserved|rub }} отложено под заказы в пути</small>{% endif %}
+      </div>
+      <div class="money-card money-card--wallet">
+        <span>👛 Кошелёк владельца</span>
+        <b>{{ game.owner_wallet|rub }}</b>
+        <small>ваши личные деньги, не деньги магазина</small>
+      </div>
+    </div>
+    <form class="inline-form" hx-post="{% url 'act_withdraw' %}" hx-target="#action-result" hx-disabled-elt="find button">
+      <label>Забрать себе, ₽ <input name="amount" inputmode="decimal" placeholder="например, 1000" required></label>
+      <button class="btn btn-wallet">Забрать</button>
+    </form>
+    <form class="inline-form" hx-post="{% url 'act_invest' %}" hx-target="#action-result" hx-disabled-elt="find button">
+      <label>Вложить из кошелька, ₽ <input name="amount" inputmode="decimal" placeholder="например, 500" required></label>
+      <button class="btn">Вложить</button>
+    </form>
+    <p class="hint">Вывод и вложение — это перемещение денег между кассой и вашим кошельком. В расходы и результат магазина они не входят.</p>
+  </div>
+
+  {# --- Цены --- #}
+  <div class="panel" data-panel="prices">
+    <p class="hint">Цена выше привычной — часть покупателей уйдёт со словами «дорого». Со временем покупатели привыкают к цене (см. «Адаптация»).</p>
+    <table class="mini">
+      <thead><tr><th>Товар</th><th class="num">Рынок</th><th class="num">Ваша цена</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.product.emoji }} {{ r.product.name }}</td>
+          <td class="num muted">{{ r.product.market_price|rub }}</td>
+          <td class="num">
+            <form class="price-form" hx-post="{% url 'act_price' %}" hx-target="#action-result" hx-trigger="change">
+              <input type="hidden" name="product" value="{{ r.product.pk }}">
+              <input class="price" name="price" inputmode="decimal" value="{{ r.item.price|rub_plain }}" aria-label="Цена: {{ r.product.name }}">
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

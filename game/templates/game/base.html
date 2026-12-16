@@ -1,0 +1,32 @@
+{% load static django_htmx %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}От ларька до сети{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
+  <link rel="stylesheet" href="{% static 'game/app.css' %}">
+  {% htmx_script %}
+  <script src="{% static 'game/app.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}' class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <a class="brand" href="{% url 'home' %}" title="От ларька до сети">
+      <span class="brand-icon">🏪</span><span class="brand-text">От ларька до сети</span>
+    </a>
+    {% if hud %}{% include "game/partials/hud.html" %}{% endif %}
+  </header>
+  {% if hud %}
+  <nav class="tabs" aria-label="Разделы">
+    {% with name=request.resolver_match.url_name %}
+    <a href="{% url 'play' %}" class="{% if name == 'play' %}active{% endif %}"><span>🏪</span>Точка</a>
+    <a href="{% url 'journal' %}" class="{% if name == 'journal' %}active{% endif %}"><span>📒</span>Журнал</a>
+    {% endwith %}
+  </nav>
+  {% endif %}
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toasts" aria-live="polite"></div>
+</body>
+</html>

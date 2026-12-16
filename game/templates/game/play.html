@@ -1,0 +1,20 @@
+{% extends "game/base.html" %}
+{% load game_tags %}
+{% block title %}{{ store.name }} — От ларька до сети{% endblock %}
+{% block content %}
+<div class="play">
+  <section class="play-main">
+    {% include "game/partials/scene.html" %}
+    {% include "game/partials/daybar.html" %}
+  </section>
+  <aside class="play-side">
+    {% include "game/partials/panels.html" %}
+    <div id="action-result" class="action-result"></div>
+    <section class="card feed-card">
+      <h3 class="card-title">Что происходит</h3>
+      {% include "game/partials/feed.html" %}
+    </section>
+  </aside>
+</div>
+<div id="day-report"></div>
+{% endblock %}

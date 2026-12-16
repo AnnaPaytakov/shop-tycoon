@@ -1,0 +1,127 @@
+/* От ларька до сети — небольшой JS поверх HTMX.
+   Логики учёта здесь нет: только подсказки в формах и анимации. */
+(function () {
+  "use strict";
+
+  const NBSP = " ";
+
+  function fmtMoney(kop) {
+    const neg = kop < 0;
+    kop = Math.abs(Math.round(kop));
+    const rub = Math.floor(kop / 100);
+    const rest = kop % 100;
+    let text = String(rub).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+    if (rest) text += "," + String(rest).padStart(2, "0");
+    return (neg ? "−" : "") + text + NBSP + "₽";
+  }
+  window.fmtMoney = fmtMoney;
+
+  // --- Вкладки панели действий -------------------------------------------
+  function activateTab(root, name) {
+    root.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+    root.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("active", p.dataset.panel === name));
+  }
+
+  function initPanels(root) {
+    const panels = root;
+    const saved = sessionStorage.getItem("panel-tab");
+    if (saved && panels.querySelector(`[data-tab="${saved}"]`)) activateTab(panels, saved);
+    panels.querySelectorAll("[data-tab]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        activateTab(panels, btn.dataset.tab);
+        sessionStorage.setItem("panel-tab", btn.dataset.tab);
+      })
+    );
+    panels.querySelectorAll("[data-buy-form]").forEach(initBuyForm);
+    panels.querySelectorAll("[data-sell-form]").forEach(initSellForm);
+  }
+
+  // --- Закупка: цены выбранного поставщика и итог -------------------------
+  function initBuyForm(form) {
+    const free = parseInt(form.dataset.cash || "0", 10);
+    const total = form.querySelector("[data-total]");
+    const after = form.querySelector("[data-after]");
+    const hint = form.querySelector("[data-hint]");
+
+    function recalc() {
+      const sup = form.querySelector("input[name=supplier]:checked");
+      if (!sup) return;
+      const minBatch = parseInt(sup.dataset.min || "1", 10);
+      let sum = 0;
+      let tooSmall = [];
+      form.querySelectorAll("tr[data-costs]").forEach((row) => {
+        const costs = JSON.parse(row.dataset.costs);
+        const cost = costs[sup.value];
+        row.querySelector("[data-cost]").textContent = fmtMoney(cost);
+        const input = row.querySelector("input.qty");
+        const qty = parseInt(input.value || "0", 10) || 0;
+        if (qty > 0 && qty < minBatch) tooSmall.push(row.cells[0].textContent.trim());
+        sum += qty * cost;
+      });
+      total.textContent = fmtMoney(sum);
+      after.textContent = fmtMoney(free - sum);
+      after.classList.toggle("is-bad", free - sum < 0);
+      const notes = [];
+      if (free - sum < 0) notes.push("Не хватает " + fmtMoney(sum - free) + " — заказ не пройдёт.");
+      if (tooSmall.length) notes.push("Минимальная партия у этого поставщика — " + minBatch + " шт.");
+      if (parseInt(sup.dataset.lead, 10) > 0) notes.push("Товар приедет через " + sup.dataset.lead + " дн.; оплата при получении, до тех пор деньги отложены.");
+      hint.textContent = notes.join(" ");
+    }
+    form.addEventListener("input", recalc);
+    form.addEventListener("change", recalc);
+    recalc();
+  }
+
+  function initSellForm(form) {
+    const total = form.querySelector("[data-total]");
+    function recalc() {
+      let sum = 0;
+      form.querySelectorAll("tr[data-price]").forEach((row) => {
+        const qty = parseInt(row.querySelector("input.qty").value || "0", 10) || 0;
+        sum += qty * parseInt(row.dataset.price, 10);
+      });
+      total.textContent = fmtMoney(sum);
+    }
+    form.addEventListener("input", recalc);
+    recalc();
+  }
+
+  // --- Тосты --------------------------------------------------------------
+  function toast(text, kind) {
+    const box = document.getElementById("toasts");
+    if (!box) return;
+    const el = document.createElement("div");
+    el.className = "toast" + (kind ? " toast--" + kind : "");
+    el.textContent = text;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+  window.gameToast = toast;
+
+  // --- Журнал: «подробно» открывает и закрывает строку ---------------------
+  document.addEventListener("htmx:beforeRequest", (e) => {
+    const el = e.detail.elt;
+    if (el && el.dataset && el.dataset.toggleDetail) {
+      const target = document.getElementById(el.dataset.toggleDetail);
+      if (target && target.innerHTML.trim()) {
+        target.innerHTML = "";
+        e.preventDefault();
+      }
+    }
+  });
+
+  // htmx.onLoad срабатывает и при загрузке страницы, и для каждого нового фрагмента.
+  htmx.onLoad((el) => {
+    const panels = el.id === "panels" ? el : el.querySelector && el.querySelector("#panels");
+    if (panels && !panels.dataset.ready) {
+      panels.dataset.ready = "1";
+      initPanels(panels);
+    }
+  });
+  document.addEventListener("DOMContentLoaded", () => {
+    document.body.addEventListener("toast", (e) => {
+      const items = Array.isArray(e.detail.value) ? e.detail.value : [e.detail];
+      items.forEach((t) => toast(t.text, t.kind));
+    });
+  });
+})();

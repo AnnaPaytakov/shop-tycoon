@@ -101,12 +101,9 @@ def reconcile(game: Game) -> Reconciliation:
         _check_orders(game, ops, lines_by_op),
         _check_rules(game, ops),
     ]
-    try:
-        from .reports import cross_check  # отчёты появляются на этапе 9
-    except ImportError:  # pragma: no cover
-        cross_check = None
-    if cross_check is not None:
-        checks.append(cross_check(game, ops, lines_by_op))
+    from .reports import cross_check  # отчёты сами используют Check, поэтому импорт здесь
+
+    checks.append(cross_check(game, ops, lines_by_op))
     return Reconciliation(checks=checks, op_count=len(ops), line_count=line_count)
 
 
