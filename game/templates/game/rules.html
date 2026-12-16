@@ -24,7 +24,7 @@
           <td>{{ r.product.emoji }} {{ r.product.name }}</td>
           {% if multi %}<td>{% if r.store %}{{ r.store.name }}{% else %}все точки{% endif %}</td>{% endif %}
           <td>{{ r.supplier.emoji }} {{ r.supplier.name }}{% if r.supplier.stage > game.stage %} <small class="neg">закрыт</small>{% endif %}</td>
-          <td>{% if r.mode == 'forecast' %}по прогнозу: запас на {{ r.safety_days }} дн. сверх срока, заказ на {{ r.cover_days }} дн.{% else %}≤ {{ r.threshold }} шт. → до {{ r.target }} шт.{% endif %}</td>
+          <td class="nowrap">{% if r.mode == 'forecast' %}📈 прогноз: +{{ r.safety_days }} дн. запаса, заказ на {{ r.cover_days }} дн.{% else %}≤ {{ r.threshold }} шт. → до {{ r.target }} шт.{% endif %}</td>
           <td>{{ r.get_on_short_display }}</td>
           <td class="num">{{ s.fired|default:0 }}{% if s.skipped %} <small class="neg" title="Сколько раз не хватило денег или места">({{ s.skipped }} пропуск.)</small>{% endif %}{% if s.last_day %}<br><small class="muted">посл. день {{ s.last_day }}</small>{% endif %}</td>
           <td class="num">{{ s.units|default:0 }} шт.<br><small class="muted">{{ s.spent|default:0|rub }}</small></td>

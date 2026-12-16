@@ -128,6 +128,103 @@
   }
   document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".rule-form").forEach(initRuleForm));
 
+  // --- Анимация дня: повтор реальных визитов покупателей ---------------------
+  function playDay(modal) {
+    let data = null;
+    try { data = JSON.parse(modal.dataset.replay || "null"); } catch (e) { data = null; }
+    const street = document.getElementById("street");
+    const scene = document.getElementById("scene");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let finished = false;
+    const timers = [];
+    function finish() {
+      if (finished) return;
+      finished = true;
+      timers.forEach(clearTimeout);
+      if (street) street.innerHTML = "";
+      document.querySelectorAll(".skip-day").forEach((b) => b.remove());
+      modal.classList.remove("is-hidden");
+      htmx.trigger(document.body, "state-changed");
+    }
+    if (!data || !street || !scene || reduce || !data.visits.length || String(data.store) !== scene.dataset.store) {
+      finish();
+      return;
+    }
+    modal.classList.add("is-hidden");
+    const skip = document.createElement("button");
+    skip.className = "btn skip-day";
+    skip.textContent = `Пропустить ⏭  (${data.total} покупателей)`;
+    skip.addEventListener("click", finish);
+    scene.appendChild(skip);
+
+    const register = scene.querySelector("[data-cash]");
+    const exact = data.shown === data.total; // все визиты показаны — можно менять остатки на полках
+    const gap = Math.max(140, Math.min(420, 9000 / data.visits.length));
+    const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+    function slot(pid) { return scene.querySelector(`.slot[data-product="${pid}"]`); }
+    function flash(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+    function spawn(v, idx) {
+      const el = document.createElement("div");
+      el.className = "customer";
+      el.title = v.who;
+      el.textContent = v.persona;
+      street.appendChild(el);
+      const stop = 34 + (idx % 5) * 6; // немного разные места у прилавка
+      void el.offsetWidth; // зафиксировать стартовую позицию, чтобы сработал переход
+      el.style.left = stop + "%";
+      later(() => {
+        const bubble = document.createElement("span");
+        const bad = v.wishes.filter((w) => w.o === "nostock").length;
+        const dear = v.wishes.filter((w) => w.o === "dear").length;
+        bubble.className = "bubble" + (v.spent ? "" : bad ? " no" : dear ? " dear" : "");
+        bubble.textContent = v.wishes.map((w) => w.emoji + (w.o === "nostock" ? "❌" : w.o === "dear" ? "💸" : w.o === "partial" ? "½" : "✓")).join(" ");
+        el.appendChild(bubble);
+        v.wishes.forEach((w) => {
+          const s = slot(w.pid);
+          if (w.o === "bought" || w.o === "partial") {
+            flash(s, "pulse");
+            if (exact && s) {
+              const q = s.querySelector("[data-qty]");
+              if (q) q.textContent = Math.max(0, parseInt(q.textContent, 10) - w.b);
+            }
+          } else if (w.o === "nostock") {
+            flash(s, "sad");
+          }
+        });
+        if (v.spent && register) {
+          if (v.cash_after !== null) register.textContent = fmtMoney(v.cash_after);
+          flash(register.parentElement, "bump");
+          const coin = document.createElement("div");
+          coin.className = "coin";
+          coin.textContent = "+" + fmtMoney(v.spent);
+          const r = register.getBoundingClientRect();
+          const sr = scene.getBoundingClientRect();
+          coin.style.left = (r.left - sr.left) + "px";
+          coin.style.top = (r.top - sr.top - 10) + "px";
+          scene.appendChild(coin);
+          later(() => coin.remove(), 1200);
+        }
+        later(() => {
+          el.style.left = "108%";
+          el.style.opacity = "0";
+          later(() => el.remove(), 1200);
+        }, 750);
+      }, 1100);
+    }
+    data.visits.forEach((v, i) => later(() => spawn(v, i), i * gap));
+    later(finish, data.visits.length * gap + 2200);
+  }
+
+  document.addEventListener("htmx:afterSwap", (e) => {
+    const target = e.detail.target;
+    if (target && target.id === "day-report") {
+      const modal = target.querySelector(".modal[data-replay]");
+      if (modal) playDay(modal);
+    }
+  });
+
   // --- Модальные окна -------------------------------------------------------
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-close-modal]");

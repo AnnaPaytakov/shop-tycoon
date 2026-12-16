@@ -117,4 +117,5 @@ def test_next_day_view_shows_report(client, game, store):
     response = client.post("/day/next/", HTTP_HX_REQUEST="true")
     body = response.content.decode()
     assert "Итоги 1-го дня" in body
-    assert "state-changed" in response["HX-Trigger-After-Settle"]
+    assert "data-replay=" in body  # данные для анимации покупателей
+    assert "HX-Trigger-After-Settle" not in response  # сцену обновит JS после анимации

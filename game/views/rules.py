@@ -57,8 +57,10 @@ class RuleForm(forms.Form):
 
 def _initial(rule: AutomationRule | None, request) -> dict:
     if rule is None:
+        covered = AutomationRule.objects.filter(game=request.game, archived=False).values_list("product_id", flat=True)
+        first_free = Product.objects.filter(stage__lte=request.game.stage).exclude(pk__in=list(covered)).first()
         return {"scope": str(request.store.number), "mode": RuleMode.FORECAST, "on_short": OnShort.PARTIAL,
-                "supplier": automation.best_supplier(request.game)}
+                "supplier": automation.best_supplier(request.game), "product": first_free}
     return {
         "product": rule.product, "supplier": rule.supplier, "mode": rule.mode,
         "scope": "all" if rule.store_id is None else str(rule.store.number),

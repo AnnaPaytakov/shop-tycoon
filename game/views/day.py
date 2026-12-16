@@ -31,7 +31,9 @@ def next_day(request):
         "replay": replay_data(request.game, request.store, report.day),
         "next_day": report.day + 1,
     }
-    return _changed(render(request, "game/partials/day_report.html", context))
+    # Шапку и сцену обновляет JS после анимации дня (событие state-changed),
+    # чтобы покупатели «приходили» в утренний магазин, а не в вечерний.
+    return render(request, "game/partials/day_report.html", context)
 
 
 @require_POST

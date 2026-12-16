@@ -19,7 +19,7 @@
     {% if store.cash < 0 %}<span class="stat-note">кассовый разрыв</span>{% endif %}
   </div>
   <div class="stat stat-wallet" title="Деньги, которые вы забрали себе. Это не деньги магазина.">
-    <span class="stat-label">👛 Кошелёк владельца</span>
+    <span class="stat-label">👛 Кошелёк<span class="hide-narrow"> владельца</span></span>
     <span class="stat-value">{{ game.owner_wallet|rub }}</span>
   </div>
   {% if hud.yesterday %}

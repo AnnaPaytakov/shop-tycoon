@@ -27,7 +27,7 @@
     <h3>☀️ Утро {{ next_day }}-го дня</h3>
     <ul class="compact-list">
       {% for m in report.rule_messages %}<li>🤖 {{ m }}</li>{% endfor %}
-      {% for op in report.morning %}<li><span class="badge kind-{{ op.kind }}">{{ op.get_kind_display }}</span> {{ op.description }} · касса {{ op.cash_before|rub }} → <b>{{ op.cash_after|rub }}</b></li>{% endfor %}
+      {% for op in report.morning %}<li><span class="badge kind-{{ op.kind }}">{{ op.get_kind_display }}</span>{% if op.source == 'rule' %} 🤖{% endif %} {{ op.description }} · касса {{ op.cash_before|rub }} → <b>{{ op.cash_after|rub }}</b>{% for line in op.lines.all %}; {{ line.product.emoji }} {{ line.stock_before }} → <b>{{ line.stock_after }}</b>{% endfor %}</li>{% endfor %}
     </ul>
     {% endif %}
 

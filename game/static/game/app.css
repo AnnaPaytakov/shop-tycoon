@@ -491,6 +491,8 @@ details.explain ul { padding-left: 18px; }
 /* --- Модальные окна (итоги дня, перемотка) --------------------------- */
 
 .modal { position: fixed; inset: 0; z-index: 60; background: rgba(36, 33, 44, .45); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 14px 14px; overflow: auto; animation: appear .2s ease; }
+.modal.is-hidden { display: none; }
+.skip-day { position: absolute; z-index: 7; right: 14px; top: 12px; }
 .modal-card { position: relative; background: var(--paper); border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); width: min(720px, 100%); padding: 22px 24px; }
 .modal-card--small { width: min(460px, 100%); }
 .modal-close { position: absolute; right: 12px; top: 10px; border: none; background: none; font-size: 26px; cursor: pointer; color: var(--muted); }
@@ -546,7 +548,8 @@ svg.bars { width: 100%; height: 90px; display: block; }
   .tabs a span { font-size: 1.2rem; }
   .tabs a.active { background: #ffe8dc; margin: 0; }
   .container { padding: 12px 10px 30px; }
-  .scene { min-height: 0; padding: 16px 8px 0; border-radius: 16px; }
+  .scene { min-height: 0; padding: 44px 8px 0; border-radius: 16px; }
+  .hide-narrow { display: none; }
   .shelves { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
   .slot-emoji { font-size: 24px; }
   .slot-name { font-size: .66rem; }
