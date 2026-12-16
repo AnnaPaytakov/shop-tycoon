@@ -1,0 +1,4 @@
+Django>=5.2,<5.3
+django-htmx>=1.21
+pytest>=8
+pytest-django>=4.9
