@@ -821,7 +821,7 @@ nu ty daway nacni,a tam widno budet. ocen bolshoy tekst + mne nemnogo len citat)
 
 Chrome есть. Поднимаю второй сервер на демо-базе (сеть из 5 точек, 17 тыс. операций) и снимаю экраны.
 
-<details><summary>Действия инструментов: 14</summary>
+<details><summary>Действия инструментов: 22</summary>
 
 - Команда: Start demo server on port 8010
 - Команда: Take headless Chrome screenshots of demo pages
@@ -836,6 +836,384 @@ Chrome есть. Поднимаю второй сервер на демо-баз
 - Браузер: проверка интерфейса (несколько действий)
 - Команда: Copy pane screenshots into docs
 - Браузер: resize_window
+- Инструмент: export_transcript
+- Команда: Unzip transcript export into scratchpad
+- Команда: Inspect transcript entry structure
+- Записан файл `~\AppData\Local\Temp\claude\s\626709195480\scratchpad\make_history.py`
+- Команда: Build readable AI history and scan for personal data
+- Команда: List assistant messages captured in history
+- Команда: Inspect where missing assistant texts are stored
+- Команда: Find block type of a missing message
+- Команда: Add history builder to repo and regenerate
+
+</details>
+
+### 🤖 Claude
+
+История собрана без личных данных. Добавляю описание папки истории и галерею скриншотов в README.
+
+<details><summary>Действия инструментов: 14</summary>
+
+- Записан файл `docs\ai-history\README.md`
+- Команда: Add screenshot gallery to README
+- Прочитан файл `docs\screenshots\12-mobile.png`
+- Прочитан файл `docs\screenshots\08-rules.png`
+- Браузер: проверка интерфейса (несколько действий)
+- Команда: Restart demo server on port 8010
+- Браузер: проверка интерфейса (несколько действий)
+- Браузер: javascript_tool javascript_exec
+- Команда: Rework mobile header layout as a grid
+- Браузер: проверка интерфейса (несколько действий)
+- Команда: Retake mobile screenshot
+- Браузер: resize_window
+- Команда: Final test run and commit stage 12
+- Команда: Update memory index line
+
+</details>
+
+### 🤖 Claude
+
+Игра готова: прошёл все 12 этапов плана, после каждого — отдельный коммит (всего 13). Все 89 обычных тестов проходят. Ещё 3 больших прогона по 70 игровых дней со случайными действиями игрока дают больше 10 000 операций каждый, и сверка с журналом в них без расхождений. Каждый экран я проверил в браузере, на широком и на узком экране.
+
+**Запуск:**
+```powershell
+.venv\Scripts\python manage.py runserver
+```
+Затем откройте http://127.0.0.1:8000/. Сейчас в базе лежит моя тестовая игра: ларёк, около 35-го дня. Начать заново можно с главной страницы.
+
+Чтобы сразу увидеть сеть из 5 точек с историей примерно на 17 000 операций, есть команда (она удаляет текущее сохранение и создаёт демо-игру примерно за 20 секунд):
+```powershell
+.venv\Scripts\python manage.py demo_game
+```
+
+**Что есть в игре:**
+- **Учёт:** журнал с «было → стало», фильтрами, итогами по фильтру и выгрузкой в CSV.
+- **Деньги:** у каждой точки своя касса, кошелёк владельца отдельно. Разделы «Финансы» и «Сверка» показывают, что итоги сходятся с журналом.
+- **Мир:** покупатели с анимацией дня — это повтор реальных визитов из базы. Есть поставщики со сроком доставки.
+- **Автоматизация и адаптация:** правила автозаказа с логом срабатываний и адаптация спроса со сбросом.
+- **Развитие:** этапы «ларёк → магазин → сеть».
+
+**Ошибки, которые нашлись по ходу и исправлены:**
+- Популярность товаров сначала вообще не влияла на спрос: падала у всех товаров разом, а покупателей было столько же. Теперь средняя популярность — это «репутация точки», и от неё зависит, сколько покупателей придёт.
+- После действий в панели пропадал блок с результатом: форма наследовала от панели не тот способ подстановки ответа (атрибут htmx).
+- Шапка не помещалась на телефоне.
+
+**Документация:** [README.md](README.md) — запуск, сценарий проверки, логика учёта, параметры адаптации, ограничения. Скриншоты лежат в [docs/screenshots/](docs/screenshots/), история работы с AI — в [docs/ai-history/](docs/ai-history/).
+
+**Что не сделано:**
+- В истории работы с AI нет этого финального сообщения: файл собран до него. В конце сессии выгрузите её заново через меню сессии → Export и пересоберите историю командой `python tools/make_ai_history.py <путь к transcript.jsonl> docs/ai-history/01-session.md`.
+- На GitHub ничего не отправлено, всё лежит в локальном репозитории.
+
+Создать репозиторий на GitHub и отправить туда проект?
+
+---
+
+## 👤 Пользователь
+
+ne nado, repo ya sam sozdal i wse zakommitil. ya poka izucu, a ty podumayu cto nado dalshe sdelat. ili na etom wse? mojet sdelaem kak-to lucse ctoby recruteru ponrawilos i u mena powysilis shansy
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Команда: Check repo state after user's commit
+
+</details>
+
+### 🤖 Claude
+
+Можно сдавать и так: всё из задания сделано. Но есть несколько вещей, которые заметно поднимут впечатление. Порядок — по пользе для шансов:
+
+**1. Твоя часть в истории работы с AI — это важнее всего.** В правилах прямо написано: им важно, как ты мыслишь, используешь AI и проверяешь результат. На следующем этапе попросят показать проект и ответить на вопросы по реализации. Сейчас в истории от тебя два сообщения, остальное сделал AI — проверяющий это увидит. Поможет следующее:
+- Пока изучаешь игру, задавай мне вопросы и проси изменения своими словами: «почему так?», «а что если…», «тут неудобно, переделай». Всё это попадёт в историю и покажет, что ты разбираешься.
+- Я подготовлю шпаргалку к защите: 20–30 вероятных вопросов по коду с короткими ответами и ссылками на файлы. Это для тебя, не для репозитория.
+
+**2. Чек-лист «Как проверить задание» прямо в игре.** Панель с пунктами из ТЗ: поставка, продажа, правило, 30 дней, сверка, этап, адаптация. Пункты сами отмечаются ✓ и ведут на нужный экран. Проверяющий за минуту видит, что покрыто всё. Около часа работы.
+
+**3. Начало README для тех, кто читает только первый экран.** Таблица «требование из ТЗ → где посмотреть» и короткая GIF-анимация дня на 20–30 секунд. Около 30 минут.
+
+**4. Автотесты на GitHub.** Тесты запускаются на каждый push, в README появляется значок «tests passing». Маленький, но заметный признак аккуратной работы. Около 15 минут.
+
+**5. Ссылка на работающую версию.** Правила прямо предлагают её приложить, и с ней проверяющему не нужно ставить Python. Но сейчас в игре одно сохранение на всех: если откроют двое, «Новая игра» одного удалит игру другого. Нужно сделать:
+- отдельную игру для каждого посетителя;
+- кнопку «Посмотреть готовую сеть» — она создаёт демо-игру с полосой прогресса;
+- выкладку на твой сервер или бесплатный хостинг.
+
+Это 2–3 часа, сильнее всего впечатляет, но и работы больше всего.
+
+Я бы делал так: шпаргалку — сейчас, пока ты изучаешь игру, потом пункты 2–4 (вместе пара часов), а пункт 5 — если хватит времени до сдачи.
+
+С чего начать: со шпаргалки к защите или сразу с чек-листа, README и автотестов?
+
+---
+
+## 👤 Пользователь
+
+daway so shpargalki i po poradku wse punkty kotorye ty napisal, ok? pro 5 punkt: cto predlagaesh sdelat? mojet est providery kotorye predlagayut trial vds na 14 dney ili mojet daje na mesac
+
+### 🤖 Claude
+
+Делаю всё по порядку: шпаргалка, чек-лист в игре, README, автотесты, потом пункт 5 вместе с подбором хостинга. Шпаргалку делаю отдельным документом — в репозиторий она не попадёт.
+
+<details><summary>Действия инструментов: 4</summary>
+
+- Инструмент: batch
+- Инструмент: guide
+- Инструмент: guide
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Рассказ за 2 минуты готов. Теперь сценарий показа.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Сценарий показа готов. Дальше вопросы про учёт и журнал.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Вопросы про учёт готовы. Дальше игровой день, спрос и поставщики.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Дальше вопросы про автоматизацию.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Дальше вопросы про адаптацию.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Дальше этапы и сеть.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Дальше архитектура, стек и тесты.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Дальше неудобные вопросы: про AI, ограничения и что улучшить.
+
+<details><summary>Действия инструментов: 2</summary>
+
+- Инструмент: update
+- Инструмент: update
+
+</details>
+
+### 🤖 Claude
+
+Последний раздел — карта кода. Рисую её схемой: какие слои кто вызывает.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Инструмент: batch
+
+</details>
+
+### 🤖 Claude
+
+Схема опубликована. Проверяю, как она отрисовалась.
+
+<details><summary>Действия инструментов: 10</summary>
+
+- Инструмент: read
+- Команда: Locate Game fields and views to hook
+- Записан файл `game\services\checklist.py`
+- Команда: Add checklist flags, hooks, migration
+- Команда: Add checklist view, nav badge, play card, styles
+- Записан файл `game\templates\game\checklist.html`
+- Команда: Make the checklist card refresh live
+- Записан файл `tests\test_checklist.py`
+- Команда: Run tests including checklist
+- Команда: Fix test order and rerun suite
+
+</details>
+
+### 🤖 Claude
+
+Все 92 теста зелёные. Смотрю чек-лист в браузере.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Браузер: preview_start
+
+</details>
+
+### 🤖 Claude
+
+Локальная база не мигрирована после нового поля — применяю миграцию.
+
+<details><summary>Действия инструментов: 2</summary>
+
+- Команда: Apply migrations to local database
+- Браузер: проверка интерфейса (несколько действий)
+
+</details>
+
+### 🤖 Claude
+
+Чек-лист работает: в моей тестовой игре уже 5 из 10, счётчик виден во вкладке меню. Коммичу и перехожу к README.
+
+<details><summary>Действия инструментов: 6</summary>
+
+- Команда: Commit in-game checklist
+- Команда: Show README head and section list
+- Команда: Add requirements table to README top
+- Команда: Start demo server on port 8010
+- Команда: Migrate demo DB and install Pillow
+- Команда: Install Pillow with visible output
+
+</details>
+
+### 🤖 Claude
+
+Скачивание Pillow идёт медленно и не уложилось в таймаут. Запускаю установку в фоне, а пока снимаю кадры.
+
+<details><summary>Действия инструментов: 3</summary>
+
+- Команда: Install Pillow in background
+- Браузер: проверка интерфейса (несколько действий)
+- Команда: Check demo server log and games in demo DB
+
+</details>
+
+### 🤖 Claude
+
+Демо-база в черновой папке пропала: её очистили при перезапуске сессии. Пересоздаю (около 20 секунд).
+
+<details><summary>Действия инструментов: 5</summary>
+
+- Команда: Recreate demo game in scratch DB
+- Браузер: проверка интерфейса (несколько действий)
+- Браузер: проверка интерфейса (несколько действий)
+- Браузер: javascript_tool javascript_exec
+- Браузер: проверка интерфейса (несколько действий)
+
+</details>
+
+### 🤖 Claude
+
+Кадры сняты: восемь кадров анимации и итоги дня. Проверяю, поставился ли Pillow, и собираю GIF.
+
+<details><summary>Действия инструментов: 1</summary>
+
+- Команда: Check Pillow installation
+
+</details>
+
+### 🤖 Claude
+
+Pillow ещё качается. Пока делаю пункт 4: автотесты на GitHub Actions.
+
+<details><summary>Действия инструментов: 19</summary>
+
+- Записан файл `.github\workflows\tests.yml`
+- Команда: Add CI badge and update test count
+- Команда: Read past deployment notes from memory
+- Инструмент: WebSearch
+- Инструмент: WebSearch
+- Инструмент: WebSearch
+- Команда: Check demo DB size and Pillow install status
+- Команда: Inspect setup service and its callers
+- Команда: Implement per-visitor games, demo build, prod settings
+- Записан файл `game\templates\game\partials\demo_progress.html`
+- Записан файл `game\templates\game\demo_build.html`
+- Команда: Add demo button and styles, check Pillow status
+- Команда: List running Python processes with command lines
+- Записан файл `Dockerfile`
+- Записан файл `.dockerignore`
+- Записан файл `docs\DEPLOY.md`
+- Записан файл `tests\test_multiplayer.py`
+- Команда: Check whether Pillow finished installing
+- Команда: Install whitenoise and Pillow with visible progress
+
+</details>
+
+### 🤖 Claude
+
+Установилось (скорость сети всего 34 КБ/с, поэтому так долго). Применяю миграцию и запускаю тесты.
+
+<details><summary>Действия инструментов: 10</summary>
+
+- Команда: Make migration, check, run tests
+- Команда: Inspect test warnings
+- Команда: Enable WhiteNoise only in production, run deploy check
+- Команда: Smoke test production mode with WhiteNoise and multiplayer
+- Команда: Assemble day animation GIF from frames
+- Прочитан файл `docs\screenshots\day.gif`
+- Команда: Run multiplayer test server on port 8010
+- Браузер: проверка интерфейса (несколько действий)
+- Браузер: проверка интерфейса (несколько действий)
+- Команда: Commit README table, GIF and CI workflow
+
+</details>
+
+### 🤖 Claude
+
+Теперь обновляю README под пункт 5: кнопка демо-сети, публичная версия, ограничения.
+
+<details><summary>Действия инструментов: 8</summary>
+
+- Команда: Find README lines to update
+- Команда: Update README for demo button and public mode
+- Команда: Run tests and commit public mode work
+- Команда: Run slow big-volume tests in background
+- Инструмент: update
+- Браузер: preview_stop
+- Браузер: preview_start
+- Браузер: find
+
+</details>
+
+### 🤖 Claude
+
+Вкладка «Проверка» на месте. Жду результат большого прогона.
+
+<details><summary>Действия инструментов: 1</summary>
+
 - Инструмент: export_transcript
 
 </details>
