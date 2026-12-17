@@ -28,6 +28,7 @@
     <a href="{% url 'adaptation' %}" class="{% if name == 'adaptation' %}active{% endif %}"><span>🧠</span>Адаптация</a>
     <a href="{% url 'growth' %}" class="{% if name == 'growth' %}active{% endif %}"><span>🏆</span>Развитие</a>
     <a href="{% url 'reconcile' %}" class="{% if name == 'reconcile' %}active{% endif %}"><span>🔎</span>Сверка</a>
+    <a href="{% url 'checklist' %}" class="nav-check {% if name == 'checklist' %}active{% endif %}"><span>✅</span>Проверка <b class="nav-badge">{{ check.done }}/{{ check.total }}</b></a>
     {% endwith %}
   </nav>
   {% endif %}

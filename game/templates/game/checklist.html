@@ -1,0 +1,22 @@
+{% extends "game/base.html" %}
+{% block title %}Проверка задания — От ларька до сети{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>✅ Как проверить задание</h1>
+  <p class="lead">Шаги из раздела ТЗ «Как проверить». Пункты отмечаются сами, когда вы делаете их в игре. Сделано <b>{{ done }} из {{ total }}</b>.</p>
+  <p class="hint">Хотите сразу увидеть сеть из нескольких точек? Начните <a href="{% url 'new_game' %}">новую игру</a> или запустите <code>python manage.py demo_game</code> — пункты про большой поток, развитие и адаптацию отметятся сами.</p>
+</div>
+<ol class="check-list">
+  {% for s in items %}
+  <li class="check-item {% if s.done %}is-done{% endif %}">
+    <span class="check-mark" aria-label="{% if s.done %}сделано{% else %}ещё нет{% endif %}">{% if s.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+    <div>
+      <div class="check-title">{{ s.title }}</div>
+      <div class="check-how">{{ s.how }}</div>
+      {% if s.detail %}<div class="check-detail">{{ s.detail }}</div>{% endif %}
+    </div>
+    <a class="btn {% if not s.done %}btn-primary{% endif %}" href="{% url s.url_name %}">{% if s.done %}Посмотреть{% else %}Перейти{% endif %}</a>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

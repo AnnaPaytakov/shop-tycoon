@@ -1,0 +1,6 @@
+<a id="check-card" class="card check-card" href="{% url 'checklist' %}"
+   hx-get="{% url 'check_card' %}" hx-trigger="state-changed from:body" hx-sync="this:queue last" hx-swap="outerHTML" hx-disinherit="hx-swap hx-target">
+  <span class="check-card-title">✅ Проверка задания: <b>{{ check.done }} из {{ check.total }}</b></span>
+  <span class="progress"><i style="width: {{ check.percent }}%"></i></span>
+  <small class="muted">Шаги из раздела ТЗ «Как проверить» — отмечаются сами по ходу игры.</small>
+</a>

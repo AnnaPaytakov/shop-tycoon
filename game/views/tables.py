@@ -5,6 +5,8 @@ from django.shortcuts import render
 from .. import config
 from ..models import OpKind, Store
 from ..services import inventory, reports
+from ..services import checklist
+from ..services.checklist import mark
 from ..services.reconcile import reconcile
 from .common import game_required
 
@@ -76,5 +78,14 @@ def finance(request):
 @game_required
 def reconcile_page(request):
     result = reconcile(request.game) if request.GET.get("run") or request.htmx else None
+    if result is not None and result.ok:
+        mark(request.game, "reconcile_ok")
     template = "game/partials/reconcile_result.html" if request.htmx else "game/reconcile.html"
     return render(request, template, {"result": result})
+
+
+@game_required
+def checklist_page(request):
+    items = checklist.steps(request.game)
+    done = sum(1 for s in items if s.done)
+    return render(request, "game/checklist.html", {"items": items, "done": done, "total": len(items)})

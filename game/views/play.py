@@ -69,3 +69,8 @@ def feed(request):
 @game_required
 def daybar(request):
     return render(request, "game/partials/daybar.html")
+
+
+@game_required
+def check_card(request):
+    return render(request, "game/partials/check_card.html")

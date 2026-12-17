@@ -85,6 +85,7 @@ class Game(models.Model):
     owner_wallet = models.BigIntegerField("кошелёк владельца", default=0)
     op_seq = models.BigIntegerField("последний номер операции", default=0)
     adaptation_paused = models.BooleanField(default=False)
+    flags = models.JSONField("отметки чек-листа проверки", default=dict, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

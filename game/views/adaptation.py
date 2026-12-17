@@ -6,12 +6,14 @@ from django.views.decorators.http import require_POST
 from .. import config
 from ..models import AdaptationLog, Product
 from ..services import adaptation, dashboard
+from ..services.checklist import mark
 from .common import game_required
 
 
 @game_required
 def adaptation_page(request):
     game, store = request.game, request.store
+    mark(game, "adaptation")
     product_code = request.GET.get("product", "")
     log = AdaptationLog.objects.filter(store=store).select_related("product")
     if product_code:

@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 
 from ..models import Operation, OpKind, Product, Source
+from ..services.checklist import mark
 from ..services.journal import JournalFilter, filtered, totals
 from .common import game_required
 
@@ -14,6 +15,7 @@ PER_PAGE = 50
 @game_required
 def journal(request):
     game = request.game
+    mark(game, "journal")
     f = JournalFilter.from_params(request.GET)
     qs = filtered(game, f).select_related("store", "rule", "order").order_by("-seq")
     page = Paginator(qs, PER_PAGE).get_page(request.GET.get("page"))

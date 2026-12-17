@@ -479,6 +479,21 @@ details.explain ul { padding-left: 18px; }
 .htmx-indicator { display: none; margin-left: 10px; }
 .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display: inline; }
 
+/* --- Чек-лист проверки ------------------------------------------- */
+
+.nav-badge { font-size: .7rem; background: #def5e6; color: #146c38; border-radius: 99px; padding: 0 6px; margin-left: 2px; }
+.check-card { display: grid; gap: 6px; text-decoration: none; color: var(--ink); }
+.check-card:hover { border-color: var(--cash); }
+.check-card .progress > i { background: var(--cash); }
+.check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.check-item { display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow); }
+.check-item.is-done { border-color: #bfe6cb; background: #f6fcf8; }
+.check-mark { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; border: 2px solid var(--line-2); color: var(--muted); }
+.check-item.is-done .check-mark { background: var(--cash); border-color: var(--cash); color: #fff; }
+.check-title { font-weight: 700; }
+.check-how { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+.check-detail { font-size: .8rem; color: var(--blue); }
+
 /* --- Стартовый экран ---------------------------------------------- */
 
 .start { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 30px; }
@@ -568,6 +583,9 @@ svg.bars { width: 100%; height: 90px; display: block; }
   table.data.journal td.desc { grid-column: 1 / -1; max-width: none; }
   table.data.journal td.desc::before { content: none; }
   .inline-form { flex-direction: column; align-items: stretch; }
+  .check-item { grid-template-columns: 32px 1fr; }
+  .check-item .btn { grid-column: 2; justify-self: start; }
+  .nav-badge { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
