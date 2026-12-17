@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Зависимости
+        run: pip install -r requirements.txt
+
+      - name: Проверки Django и миграций
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+
+      - name: Тесты
+        run: pytest
+
+      - name: Большой прогон (3 игры по 70 дней, >10 000 операций каждая)
+        run: pytest -m slow
