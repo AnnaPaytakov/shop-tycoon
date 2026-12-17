@@ -2,7 +2,7 @@
 # Сборка и запуск:
 #   docker build -t shop-tycoon .
 #   docker run -d -p 8000:8000 -v shop-data:/data \
-#     -e DJANGO_SECRET_KEY=... -e DJANGO_ALLOWED_HOSTS=example.com \
+#     -e DJANGO_ALLOWED_HOSTS=example.com \
 #     -e DJANGO_CSRF_TRUSTED_ORIGINS=https://example.com shop-tycoon
 FROM python:3.13-slim
 
@@ -17,6 +17,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
 
 COPY . .
+# Ключ нужен только на время сборки статики; рабочий ключ создаётся в томе /data при первом запуске.
 RUN DJANGO_SECRET_KEY=collectstatic-only python manage.py collectstatic --noinput
 
 VOLUME /data

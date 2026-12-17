@@ -11,3 +11,4 @@ staticfiles/
 .idea/
 .vscode/
 .claude/
+.secret_key

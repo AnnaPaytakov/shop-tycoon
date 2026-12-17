@@ -7,7 +7,7 @@
 | Переменная | Значение | Зачем |
 |---|---|---|
 | `DJANGO_DEBUG` | `0` | режим продакшена |
-| `DJANGO_SECRET_KEY` | длинная случайная строка | подпись cookie и сессий |
+| `DJANGO_SECRET_KEY` | необязательно | подпись cookie и сессий; если не задан, ключ создаётся сам в файле `.secret_key` рядом с базой |
 | `DJANGO_ALLOWED_HOSTS` | домен, например `user.pythonanywhere.com` | какие адреса обслуживать |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://` + домен | формы по HTTPS |
 | `SHOP_MULTIPLAYER` | `1` | своя игра у каждого посетителя |
@@ -16,11 +16,7 @@
 | `DJANGO_HTTPS` | `1` | cookie только по HTTPS (если сайт открывается по HTTPS) |
 | `DJANGO_BEHIND_HTTPS_PROXY` | `1` | перед Django стоит nginx или Caddy с HTTPS |
 
-Секретный ключ можно получить так:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(50))"
-```
+Секретный ключ вписывать никуда не нужно: при первом запуске без `DJANGO_DEBUG` он создаётся случайным и сохраняется в `.secret_key` рядом с базой (файл не попадает в git).
 
 ## Вариант 1. PythonAnywhere — бесплатно, без банковской карты
 
@@ -34,8 +30,8 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
    cd shop-tycoon
    mkvirtualenv --python=python3.13 shop   # или самая новая доступная версия Python
    pip install -r requirements.txt
-   DJANGO_SECRET_KEY=tmp python manage.py migrate
-   DJANGO_DEBUG=0 DJANGO_SECRET_KEY=tmp python manage.py collectstatic --noinput
+   python manage.py migrate
+   DJANGO_DEBUG=0 python manage.py collectstatic --noinput
    ```
 
 3. Вкладка Web → Add a new web app → Manual configuration → та же версия Python.
@@ -53,7 +49,6 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
    os.environ.update({
        "DJANGO_SETTINGS_MODULE": "shoptycoon.settings",
        "DJANGO_DEBUG": "0",
-       "DJANGO_SECRET_KEY": "<секретный ключ>",
        "DJANGO_ALLOWED_HOSTS": "<логин>.pythonanywhere.com",
        "DJANGO_CSRF_TRUSTED_ORIGINS": "https://<логин>.pythonanywhere.com",
        "SHOP_MULTIPLAYER": "1",
@@ -68,7 +63,7 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 6. Там же, в разделе Static files: URL `/static/` → каталог `/home/<логин>/shop-tycoon/staticfiles`.
 7. Включите Force HTTPS и нажмите Reload. Игра откроется по адресу `https://<логин>.pythonanywhere.com/`.
 
-Обновление после `git push`: в Bash-консоли `cd shop-tycoon && git pull && workon shop && pip install -r requirements.txt && DJANGO_SECRET_KEY=tmp python manage.py migrate && DJANGO_DEBUG=0 DJANGO_SECRET_KEY=tmp python manage.py collectstatic --noinput`, затем Reload на вкладке Web.
+Обновление после `git push`: в Bash-консоли `cd ~/shop-tycoon && workon shop && git pull && pip install -r requirements.txt && python manage.py migrate && DJANGO_DEBUG=0 python manage.py collectstatic --noinput`, затем Reload на вкладке Web.
 
 ## Вариант 2. Любой VPS с Docker
 
@@ -76,7 +71,6 @@ python -c "import secrets; print(secrets.token_urlsafe(50))"
 git clone https://github.com/AnnaPaytakov/shop-tycoon.git && cd shop-tycoon
 docker build -t shop-tycoon .
 docker run -d --restart unless-stopped -p 8000:8000 -v shop-data:/data \
-  -e DJANGO_SECRET_KEY='<секретный ключ>' \
   -e DJANGO_ALLOWED_HOSTS='<домен или IP>' \
   -e DJANGO_CSRF_TRUSTED_ORIGINS='https://<домен>' \
   -e DJANGO_HTTPS=1 -e DJANGO_BEHIND_HTTPS_PROXY=1 \

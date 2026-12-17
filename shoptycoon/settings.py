@@ -12,12 +12,28 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Ключ нужен Django только для подписи cookie. Игра локальная, поэтому
-# по умолчанию используется заведомо небезопасный ключ разработки.
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me" if DEBUG else "")
+DB_PATH = Path(os.environ.get("SHOP_DB", str(BASE_DIR / "db.sqlite3")))
+
+# Ключ подписывает cookie и сессии. Локально — заведомо небезопасный ключ
+# разработки. На сервере ключ берётся из DJANGO_SECRET_KEY, а если её нет —
+# создаётся один раз и хранится в файле .secret_key рядом с базой, чтобы его
+# не нужно было никуда вписывать вручную и он переживал перезапуски.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
-    raise ImproperlyConfigured("Задайте DJANGO_SECRET_KEY: без DEBUG ключ разработки не используется.")
+    if DEBUG:
+        SECRET_KEY = "dev-only-insecure-key-change-me"
+    else:
+        import secrets
+
+        key_file = Path(os.environ.get("DJANGO_SECRET_KEY_FILE", str(DB_PATH.parent / ".secret_key")))
+        if not key_file.exists():
+            key_file.parent.mkdir(parents=True, exist_ok=True)
+            key_file.write_text(secrets.token_urlsafe(50), encoding="utf-8")
+            key_file.chmod(0o600)
+        SECRET_KEY = key_file.read_text(encoding="utf-8").strip()
+        if not SECRET_KEY:
+            raise ImproperlyConfigured(f"Пустой файл ключа {key_file}: удалите его, ключ создастся заново.")
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver").split(",")
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 if os.environ.get("DJANGO_HTTPS") == "1":  # сайт открывается только по HTTPS
@@ -79,7 +95,7 @@ WSGI_APPLICATION = "shoptycoon.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("SHOP_DB", str(BASE_DIR / "db.sqlite3")),
+        "NAME": str(DB_PATH),
         "OPTIONS": {
             # IMMEDIATE: транзакция сразу берёт блокировку на запись, поэтому
             # «прочитал остаток → проверил → записал» не пересекается с другим
