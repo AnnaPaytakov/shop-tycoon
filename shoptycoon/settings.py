@@ -1,19 +1,35 @@
 """Настройки Django для игры «От ларька до сети».
 
-Проект локальный и однопользовательский: никаких внешних сервисов и ключей.
-Всё состояние игры лежит в SQLite (по умолчанию db.sqlite3 рядом с manage.py).
+По умолчанию — локальная игра на одного игрока: никаких внешних сервисов и
+ключей, всё состояние в SQLite (db.sqlite3 рядом с manage.py). Публичная
+демо-версия включается переменными окружения — см. docs/DEPLOY.md.
 """
 
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Ключ нужен Django только для подписи cookie. Игра локальная, поэтому
 # по умолчанию используется заведомо небезопасный ключ разработки.
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me")
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-insecure-key-change-me" if DEBUG else "")
+if not SECRET_KEY:
+    raise ImproperlyConfigured("Задайте DJANGO_SECRET_KEY: без DEBUG ключ разработки не используется.")
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver").split(",")
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+if os.environ.get("DJANGO_HTTPS") == "1":  # сайт открывается только по HTTPS
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+if os.environ.get("DJANGO_BEHIND_HTTPS_PROXY") == "1":  # перед Django стоит nginx/Caddy с HTTPS
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Публичная демо-версия: у каждого посетителя своя игра (по сессии), старые
+# игры удаляются, когда их больше SHOP_MAX_GAMES. Локально (по умолчанию) —
+# одна игра на всех, её видят и браузер, и команды manage.py.
+SHOP_MULTIPLAYER = os.environ.get("SHOP_MULTIPLAYER") == "1"
+SHOP_MAX_GAMES = int(os.environ.get("SHOP_MAX_GAMES", "20"))
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -36,6 +52,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",
 ]
+if not DEBUG:
+    # В продакшене статику отдаёт WhiteNoise прямо из Django (без отдельного nginx).
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 ROOT_URLCONF = "shoptycoon.urls"
 
@@ -79,5 +98,16 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # В продакшене статика отдаётся из STATIC_ROOT с хэшами в именах (WhiteNoise).
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
+
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30  # игра посетителя живёт в сессии 30 дней
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

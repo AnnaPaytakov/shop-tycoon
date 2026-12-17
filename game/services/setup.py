@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import random
+from datetime import timedelta
 
+from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from .. import config
 from ..domain.demand import Offer, expected_wants
@@ -28,8 +31,38 @@ from .events import emit
 from .ledger import Ledger
 
 
-def active_game() -> Game | None:
+def active_game(request=None) -> Game | None:
+    """Игра текущего посетителя.
+
+    Без запроса (команды manage.py) — последняя игра. С запросом — игра из
+    сессии; если её нет, то локально берётся последняя игра (её могла создать
+    команда `demo_game`), а в публичном режиме (SHOP_MULTIPLAYER) — никакая:
+    посетитель начинает свою."""
+    if request is not None:
+        game_id = request.session.get("game_id")
+        if game_id:
+            game = Game.objects.filter(pk=game_id, is_active=True).first()
+            if game is not None:
+                return game
+        if settings.SHOP_MULTIPLAYER:
+            return None
     return Game.objects.filter(is_active=True).order_by("-id").first()
+
+
+def touch(game: Game) -> None:
+    """Отметить визит (для очистки старых игр); пишет в базу не чаще раза в 10 минут."""
+    now = timezone.now()
+    if game.last_seen is None or now - game.last_seen > timedelta(minutes=10):
+        Game.objects.filter(pk=game.pk).update(last_seen=now)
+        game.last_seen = now
+
+
+def prune_games(keep: int) -> int:
+    """Удалить самые давние игры, чтобы их осталось не больше `keep`."""
+    old = list(Game.objects.order_by("-last_seen", "-id").values_list("pk", flat=True)[keep:])
+    for game in Game.objects.filter(pk__in=old):
+        delete_game(game)
+    return len(old)
 
 
 def delete_game(game: Game) -> None:
@@ -49,15 +82,28 @@ def delete_game(game: Game) -> None:
     game.delete()
 
 
-def new_game(name: str = "Мой бизнес", seed: int | None = None, store_name: str | None = None) -> Game:
+def new_game(
+    name: str = "Мой бизнес",
+    seed: int | None = None,
+    store_name: str | None = None,
+    replace: Game | None = None,
+) -> Game:
     """Новая игра: ларёк у метро, стартовый капитал, пустые полки.
-    Текущее сохранение удаляется."""
+
+    Локально текущее сохранение удаляется целиком. В публичном режиме
+    удаляется только прежняя игра этого посетителя (`replace`), а самые
+    давние чужие игры — когда их становится больше SHOP_MAX_GAMES."""
     with transaction.atomic():
-        for old in Game.objects.all():
-            delete_game(old)
+        if settings.SHOP_MULTIPLAYER:
+            if replace is not None:
+                delete_game(replace)
+            prune_games(max(settings.SHOP_MAX_GAMES - 1, 0))
+        else:
+            for old in Game.objects.all():
+                delete_game(old)
         if seed is None:
             seed = random.SystemRandom().randrange(1, 10**9)
-        game = Game.objects.create(name=name.strip() or "Мой бизнес", seed=seed)
+        game = Game.objects.create(name=name.strip() or "Мой бизнес", seed=seed, last_seen=timezone.now())
         store = Store.objects.create(
             game=game,
             number=1,

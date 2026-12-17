@@ -1,0 +1,9 @@
+{% extends "game/base.html" %}
+{% block title %}Строим демо-сеть — От ларька до сети{% endblock %}
+{% block body_class %}page-start{% endblock %}
+{% block content %}
+<div class="demo-wrap">
+  {% include "game/partials/demo_progress.html" %}
+  <p class="muted">Займёт около 20 секунд. Потом откроется магазин — можно смотреть экраны и играть дальше.</p>
+</div>
+{% endblock %}

@@ -88,6 +88,7 @@ class Game(models.Model):
     flags = models.JSONField("отметки чек-листа проверки", default=dict, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField("последний визит", null=True, blank=True)
 
     class Meta:
         verbose_name = "игра"

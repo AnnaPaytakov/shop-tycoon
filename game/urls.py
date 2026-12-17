@@ -5,6 +5,8 @@ from .views import actions, adaptation, day, growth, journal, play, purchases, r
 urlpatterns = [
     path("", play.home, name="home"),
     path("new/", play.new_game_view, name="new_game"),
+    path("new/demo/", play.demo_start, name="demo_start"),
+    path("demo/build/", play.demo_build, name="demo_build"),
     path("play/", play.play, name="play"),
     path("play/scene/", play.scene, name="scene"),
     path("play/panels/", play.panels, name="panels"),

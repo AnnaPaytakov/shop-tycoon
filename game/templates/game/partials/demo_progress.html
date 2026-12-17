@@ -1,0 +1,9 @@
+<div id="demo-progress" class="card demo-progress">
+  <h2>🏗️ Строим демо-сеть: {{ done }} из {{ total }} дней</h2>
+  <div class="progress" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ percent }}%"></i></div>
+  <p class="hint">Автоигрок проходит дни теми же действиями, что и человек: закупка, правила автозаказа, апгрейд до магазина, открытие точек, вывод денег владельцем. Каждый день — настоящие покупатели и настоящие операции в журнале.</p>
+  <form hx-post="{% url 'demo_build' %}" hx-trigger="load delay:20ms" hx-target="#demo-progress" hx-swap="outerHTML">
+    <input type="hidden" name="total" value="{{ total }}">
+    <input type="hidden" name="done" value="{{ done }}">
+  </form>
+</div>
