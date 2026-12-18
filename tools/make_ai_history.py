@@ -102,6 +102,12 @@ for raw in src.read_text(encoding="utf-8").splitlines():
         continue
     msg = d.get("message") or {}
     content = msg.get("content")
+    if t == "user" and d.get("isCompactSummary"):
+        # длинный диалог приложение сжимает: вместо пересказа ставим пометку
+        flush_tools()
+        lines += ["---", "", "*Здесь приложение автоматически сжало контекст длинного диалога;"
+                  " дальше та же сессия продолжается.*", ""]
+        continue
     if t == "user":
         if isinstance(content, str):
             text = clean(content)
@@ -112,8 +118,11 @@ for raw in src.read_text(encoding="utf-8").splitlines():
         elif isinstance(content, list):
             texts = [clean(b.get("text", "")) for b in content if b.get("type") == "text"]
             texts = [x for x in texts if x and not x.startswith("<local-command") and "<command-name>" not in x
-                     and not x.startswith("Tool loaded") and not x.startswith("[SYSTEM")]
+                     and not x.startswith("Tool loaded") and not x.startswith("[SYSTEM")
+                     and not x.startswith("[Image: source:")]
             if texts:
+                if any(b.get("type") == "image" for b in content):
+                    texts.insert(0, "*(приложен скриншот)*")
                 flush_tools()
                 lines += ["---", "", "## 👤 Пользователь", "", "\n\n".join(texts), ""]
     elif t == "assistant" and isinstance(content, list):
